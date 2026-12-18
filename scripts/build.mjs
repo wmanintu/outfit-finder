@@ -122,20 +122,30 @@ function header(lang, page, { withGender = false } = {}) {
 
 function footer(lang, page) {
   const root = rootOf(PAGES[page][lang]);
+  const link = (key, label) =>
+    `<a href="${root}${PAGES[key][lang]}"${key === page ? ' aria-current="page"' : ''}>${esc(label)}</a>`;
+  const sources = `${root}${PAGES.sources[lang]}`;
   return `
     <footer class="foot">
       <div class="wrap">
-        <p>${esc(t(lang, 'footNote'))}</p>
-        <p class="foot-links"><a class="about-link" href="${root}${PAGES.list[lang]}">${esc(t(lang, 'listLink'))} →</a>
-          <a class="about-link" href="${root}${PAGES.about[lang]}">${esc(t(lang, 'aboutLink'))} →</a>
-          <a class="about-link" href="${root}${PAGES.sources[lang]}">${esc(t(lang, 'sourcesLink'))} →</a>
-          <a class="about-link" href="${root}${PAGES.schedule[lang]}">${esc(t(lang, 'schedLink'))} →</a>
-          <a class="about-link" href="${root}${PAGES.settings[lang]}">${esc(t(lang, 'prefsTitle'))} →</a></p>
-        <h2>${esc(t(lang, 'feedbackTitle'))}</h2>
-        <p>${esc(t(lang, 'feedback'))} <a href="mailto:${esc(CONTACT_EMAIL)}?subject=Outfit%20Finder">${esc(CONTACT_EMAIL)}</a></p>
-        <h2>${esc(t(lang, 'creditsTitle'))}</h2>
-        <ul class="credits">${t(lang, 'credits').map((c) => `<li>${c}</li>`).join('')}</ul>
-        ${BEACON ? `<p class="small">${esc(t(lang, 'analyticsNote'))}</p>` : ''}
+        <nav class="foot-links" aria-label="${esc(t(lang, 'footNav'))}">
+          ${link('list', t(lang, 'listLink'))}
+          ${link('about', t(lang, 'aboutLink'))}
+          ${link('sources', t(lang, 'sourcesLink'))}
+          ${link('schedule', t(lang, 'schedLink'))}
+          ${link('settings', t(lang, 'prefsTitle'))}
+        </nav>
+        <div class="foot-cols">
+          <section>
+            <h2>${esc(t(lang, 'feedbackTitle'))}</h2>
+            <p>${esc(t(lang, 'feedback'))} <a href="mailto:${esc(CONTACT_EMAIL)}?subject=Mee%20Mai">${esc(CONTACT_EMAIL)}</a></p>
+          </section>
+          <section>
+            <h2>${esc(t(lang, 'creditsTitle'))}</h2>
+            ${t(lang, 'credits').map((c) => `<p>${c.replace('{sources}', sources)}</p>`).join('')}
+          </section>
+        </div>
+        <p class="foot-note">${esc(t(lang, 'footNote'))}${BEACON ? ` ${esc(t(lang, 'analyticsNote'))}` : ''}</p>
       </div>
     </footer>`;
 }

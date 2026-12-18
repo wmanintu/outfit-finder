@@ -44,6 +44,7 @@ export const TIERS = ['budget', 'mid', 'premium'];
 export const STORES = {
   uniqlo: { name: 'uniqlo.com/th', official: true, host: 'www.uniqlo.com', url: 'https://www.uniqlo.com/th/' },
   levis: { name: 'levi.co.th', official: true, host: 'www.levi.co.th', url: 'https://www.levi.co.th/' },
+  bhpc: { name: 'bhpcthailand.com', official: true, host: 'www.bhpcthailand.com', url: 'https://www.bhpcthailand.com/' },
   benlai: { name: 'benlai.co.th', official: true, host: 'benlai.co.th', url: 'https://benlai.co.th/' },
   greyhound: { name: 'greyhound.co.th', official: true, host: 'www.greyhound.co.th', url: 'https://www.greyhound.co.th/' },
   jaspal: { name: 'jaspal.com', official: true, host: 'www.jaspal.com', url: 'https://www.jaspal.com/' },
@@ -60,6 +61,7 @@ export const BRANDS = [
   { id: 'giordano', name: 'GIORDANO', tier: 'budget', source: 'central', paths: ['giordano/men', 'giordano/women', 'giordano/fashion-accessories'] },
   { id: 'mc-jeans', name: 'MC JEANS', tier: 'budget', source: 'central', paths: ['mc-jeans'] },
   { id: 'arrow', name: 'ARROW', tier: 'budget', source: 'central', paths: ['arrow'] },
+  { id: 'bhpc', name: 'BEVERLY HILLS POLO CLUB', tier: 'mid', source: 'bhpc', store: 'bhpc' },
   { id: 'benlai', name: 'BENLAI', tier: 'budget', source: 'shopify', store: 'benlai', kind: 'benlai', site: 'https://benlai.co.th' },
   { id: 'baoji', name: 'BAOJI', tier: 'budget', source: 'central', paths: ['baoji'] },
 

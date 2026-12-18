@@ -16,8 +16,9 @@ import { fetchCentral } from '../src/sources/central.mjs';
 import { fetchCharlesKeith } from '../src/sources/charleskeith.mjs';
 import { fetchShopify } from '../src/sources/shopify.mjs';
 import { fetchCos } from '../src/sources/cos.mjs';
+import { fetchBhpc } from '../src/sources/bhpc.mjs';
 
-const SOURCES = { uniqlo: fetchUniqlo, central: fetchCentral, charleskeith: fetchCharlesKeith, shopify: fetchShopify, cos: fetchCos };
+const SOURCES = { uniqlo: fetchUniqlo, central: fetchCentral, charleskeith: fetchCharlesKeith, shopify: fetchShopify, cos: fetchCos, bhpc: fetchBhpc };
 // If a brand returns fewer items than this, something is broken on our side
 // (a site change, a block), so the brand counts as failed.
 const MIN_ITEMS = 5;

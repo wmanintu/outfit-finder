@@ -35,6 +35,24 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+/* Footer: page links first, then feedback and credits side by side, then
+   the small print. */
+.foot { margin-top: 48px; border-top: 1px solid var(--line); background: var(--paper); font-size: 13px; color: var(--muted); }
+.foot .wrap { padding-top: 24px; padding-bottom: 32px; max-width: 1240px; }
+.foot a { color: var(--accent); }
+.foot-links { display: flex; flex-wrap: wrap; gap: 4px 24px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.foot-links a { display: inline-flex; align-items: center; min-height: 36px; font-size: 14px; font-weight: 600; text-decoration: none; }
+.foot-links a:hover, .foot-links a[aria-current] { text-decoration: underline; text-underline-offset: 3px; }
+.foot-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 40px; max-width: 1000px; }
+.foot h2 { margin: 20px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink); }
+.foot p { margin: 0 0 8px; line-height: 1.55; }
+.foot-note { max-width: 1000px; margin-top: 18px !important; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; }
+@media (max-width: 560px) {
+  /* Two even columns of links, each a comfortable tap target. */
+  .foot-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .foot-links a { min-height: 44px; }
+}
+
 /* Anything marked hidden stays hidden, whatever display style it has. */
 [hidden] { display: none !important; }
 body { transition: background-color 0.2s ease, color 0.2s ease; }
@@ -210,14 +228,6 @@ input[type='search']:focus, select:focus, button:focus-visible { outline: 2px so
 .more button { font: inherit; cursor: pointer; padding: 11px 20px; border-radius: 999px; border: 1px solid var(--ink); background: transparent; color: var(--ink); }
 .more button:hover { background: var(--ink); color: var(--paper); }
 .empty { padding: 40px 0; text-align: center; color: var(--muted); }
-.foot { margin-top: 48px; border-top: 1px solid var(--line); background: var(--paper); font-size: 13px; color: var(--muted); }
-.foot .wrap { padding-top: 28px; padding-bottom: 36px; max-width: 1240px; }
-.foot p { max-width: 720px; margin: 0 0 10px; }
-.foot h2 { margin: 22px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink); }
-.foot a { color: var(--accent); }
-.foot .about-link { font-weight: 600; font-size: 14px; }
-.credits { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
-.foot .small { margin-top: 14px; font-size: 12px; }
 .prose { max-width: 720px; padding-top: 32px; padding-bottom: 8px; line-height: 1.65; font-size: 17px; }
 .prose h1 { font-family: Georgia, 'Times New Roman', serif; font-weight: 600; font-size: clamp(30px, 5vw, 44px); letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 16px; }
 .prose h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 600; font-size: 24px; margin: 32px 0 8px; }
@@ -273,7 +283,6 @@ input[type='search']:focus, select:focus, button:focus-visible { outline: 2px so
 /* Filter bar: reset and the link to the Preferences page, at the end. */
 .toggles-end { margin-left: auto; display: inline-flex; gap: 14px; align-items: center; font-size: 14px; }
 .toggles-end .link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
-.foot-links { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 
 /* Preferences page. */
 .prefs { max-width: 860px; padding-top: 32px; padding-bottom: 24px; }

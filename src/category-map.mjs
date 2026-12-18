@@ -164,7 +164,7 @@ function centralKeys(category) {
 export function categoryKeys(item) {
   // Brands read from their own stores (Charles & Keith, Levi's, Skechers):
   // categories named like Central Online's (see src/sources/).
-  if (/charleskeith\.co\.th|levi\.co\.th|skechers\.co\.th|benlai\.co\.th|greyhound\.co\.th|jaspal\.com|th\.cos\.com/.test(item.url)) {
+  if (/charleskeith\.co\.th|levi\.co\.th|skechers\.co\.th|benlai\.co\.th|greyhound\.co\.th|jaspal\.com|th\.cos\.com|bhpcthailand\.com/.test(item.url)) {
     const parts = (item.category || 'other').split(' / ');
     return parts.map((_, i) => parts.slice(0, parts.length - i).join(' / ')).concat(item.category === 'other' ? ['charleskeith / other'] : []);
   }

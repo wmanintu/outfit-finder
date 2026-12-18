@@ -8,11 +8,15 @@
 //             readers) asks readers not to read product pages
 //   blocked   the site refuses automated readers outright (an error page
 //             instead of content)
+//   key       pages carry no product data; it comes only from the store's
+//             own data server, which needs a store key copied out of the
+//             site's code. Using such a key is not reading what is offered,
+//             so it is not done.
 //   unchecked not checked yet
 // listed: whether the brand is in Mee Mai (otherwise it is a brand
 // people asked about that has no usable source).
 
-export const CHECKED = '2026-12-19';
+export const CHECKED = '2026-12-20';
 
 export const SOURCE_NOTES = [
   {
@@ -51,6 +55,11 @@ export const SOURCE_NOTES = [
     th: 'ร้าน Shopify: robots.txt อนุญาตให้อ่านรายการสินค้าสาธารณะ พร้อมสต็อกแยกตามไซซ์ เราอ่านหน้าละ 10 วินาที ไม่รวมของใช้ในบ้านและแบรนด์อื่นที่ร้านขาย (เช่น รองเท้า ASICS)',
   },
   {
+    brand: 'Beverly Hills Polo Club', site: 'bhpcthailand.com', status: 'official', listed: true,
+    en: 'The brand\'s own Thai store. It has no robots.txt, so nothing is off limits; we still read one page every 3 seconds. Each product page publishes its price and whether it is in stock for search engines, which is what we use. Sizes are only shown through a form on the page, so stock is checked per product, not per size. Product names are in Thai only.',
+    th: 'ร้านออนไลน์ในไทยของแบรนด์เอง ไม่มี robots.txt จึงไม่มีส่วนที่ห้ามอ่าน แต่เรายังอ่านทีละหน้า ห่างกัน 3 วินาที หน้าสินค้าแต่ละหน้าเผยแพร่ราคาและสถานะมีสินค้าสำหรับเครื่องมือค้นหา ซึ่งเป็นข้อมูลที่เราใช้ ไซซ์แสดงผ่านแบบฟอร์มในหน้าเท่านั้น จึงตรวจสต็อกรายสินค้า ไม่ใช่รายไซซ์ ชื่อสินค้ามีเฉพาะภาษาไทย',
+  },
+  {
     brand: 'COS', site: 'th.cos.com', status: 'official', listed: true,
     en: 'The brand\'s Thai store (cos.com sends Thailand there). Its robots.txt allows reading category and product pages. There is no stock list, so each product page is read for its sizes in stock, 5 seconds apart: about 45 minutes once a week.',
     th: 'ร้านออนไลน์ประเทศไทยของแบรนด์ (cos.com ส่งผู้ใช้ในไทยมาที่นี่) robots.txt อนุญาตให้อ่านหน้าหมวดหมู่และหน้าสินค้า ไม่มีรายการสต็อกรวม จึงอ่านแต่ละหน้าสินค้าเพื่อดูไซซ์ที่มี ห่างกัน 5 วินาที ใช้เวลาประมาณ 45 นาทีสัปดาห์ละครั้ง',
@@ -81,7 +90,12 @@ export const SOURCE_NOTES = [
     th: 'ปฏิเสธโปรแกรมอัตโนมัติ ("ไม่อนุญาต" HTTP 403) จึงอ่านจาก Central Online แทน',
   },
   {
-    brand: 'GIORDANO, MC JEANS, ARROW, BAOJI, MUJI, G2000, ANELLO, POLO RALPH LAUREN, TOMMY HILFIGER, COACH, ECCO', site: '', status: 'unchecked', listed: true,
+    brand: 'Polo Ralph Lauren', site: 'ralphlauren.com.sg', status: 'blocked', listed: true,
+    en: 'Has no Thai online store: its Asia site sends Thailand to the Singapore store, which prices in Singapore dollars, and that site refuses automated readers ("Access Denied", HTTP 403), even for its robots.txt. Read from Central Online instead.',
+    th: 'ไม่มีร้านออนไลน์ในไทย เว็บไซต์เอเชียของแบรนด์ส่งผู้ใช้ในไทยไปที่ร้านสิงคโปร์ ซึ่งตั้งราคาเป็นดอลลาร์สิงคโปร์ และเว็บไซต์นั้นปฏิเสธโปรแกรมอัตโนมัติ ("Access Denied" HTTP 403) แม้แต่ robots.txt จึงอ่านจาก Central Online แทน',
+  },
+  {
+    brand: 'GIORDANO, MC JEANS, ARROW, BAOJI, MUJI, G2000, ANELLO, TOMMY HILFIGER, COACH, ECCO', site: '', status: 'unchecked', listed: true,
     en: 'Not checked yet: some of these have no Thai online store of their own. Read from Central Online.',
     th: 'ยังไม่ได้ตรวจสอบ บางแบรนด์ไม่มีร้านออนไลน์ในไทยของตัวเอง อ่านจาก Central Online',
   },
@@ -99,6 +113,11 @@ export const SOURCE_NOTES = [
     brand: 'Mango', site: 'shop.mango.com/th', status: 'blocked', listed: false,
     en: 'Turns automated readers away from the first page ("too many requests", HTTP 429), so it is not listed.',
     th: 'ปฏิเสธโปรแกรมอัตโนมัติตั้งแต่หน้าแรก ("คำขอมากเกินไป" HTTP 429) จึงไม่มีในรายการ',
+  },
+  {
+    brand: 'Gentlewoman', site: 'gentlewomanonline.com', status: 'key', listed: false,
+    en: 'Its robots.txt allows reading, but its product pages arrive empty: name, price, sizes and stock are loaded afterwards from the store\'s own data server, which needs a store key taken from the site\'s code. Using that key would be going around what the site offers, so we don\'t. It is not sold on Central Online either, so it is not listed. If Gentlewoman agrees to let us read its product list, it can be added.',
+    th: 'robots.txt อนุญาตให้อ่านได้ แต่หน้าสินค้าไม่มีข้อมูลสินค้า ชื่อ ราคา ไซซ์ และสต็อกจะโหลดภายหลังจากเซิร์ฟเวอร์ข้อมูลของร้าน ซึ่งต้องใช้คีย์ของร้านที่อยู่ในโค้ดของเว็บไซต์ การใช้คีย์นั้นเท่ากับการเลี่ยงสิ่งที่เว็บไซต์เปิดให้ เราจึงไม่ทำ และไม่มีขายบน Central Online จึงไม่มีในรายการ หาก Gentlewoman อนุญาตให้อ่านรายการสินค้า ก็เพิ่มได้',
   },
   {
     brand: 'Pomelo', site: 'pomelofashion.com', status: 'robots', listed: false,

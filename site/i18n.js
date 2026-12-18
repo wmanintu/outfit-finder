@@ -177,10 +177,10 @@ export const STRINGS = {
     schedCols: { when: 'When (Bangkok time)', what: 'What happens', takes: 'Takes' },
     schedRows: [
       ['Sunday, 20:30', 'Charles &amp; Keith is read from its own website, one page every 10 seconds as the site asks. At the same time COS is read from its own website, one product page every 5 seconds.', 'about 4.5 hours (COS about 45 minutes)'],
-      ['Monday, about 01:00', 'UNIQLO, Levi\'s, Skechers, BENLAI, GREYHOUND and JASPAL (their own websites) and every brand on Central Online are read. The list is rebuilt, sorted into outfits and published.', 'about 10 minutes'],
+      ['Monday, about 01:00', 'UNIQLO, Levi\'s, Skechers, BENLAI, GREYHOUND, JASPAL and Beverly Hills Polo Club (their own websites) and every brand on Central Online are read. The list is rebuilt, sorted into outfits and published.', 'about 20 minutes'],
     ],
     schedOtherTitle: 'Other times',
-    schedOther: `<p>The list is also rebuilt whenever the site itself is updated (new features or fixes). Those updates read UNIQLO, Levi's, Skechers, BENLAI, GREYHOUND and JASPAL and
+    schedOther: `<p>The list is also rebuilt whenever the site itself is updated (new features or fixes). Those updates read UNIQLO, Levi's, Skechers, BENLAI, GREYHOUND, JASPAL and Beverly Hills Polo Club and
       Central Online again and reuse the latest Charles &amp; Keith and COS reads.</p>`,
     schedWhyTitle: 'Why weekly',
     schedWhy: `<p>Mee Mai is free to run and reads each store gently. Checking once a week keeps the load on the brands' websites low.
@@ -204,7 +204,7 @@ export const STRINGS = {
     sourcesNotListed: 'Brands not listed',
     sourcesChecked: 'Checked by hand on {date}. Sites change their rules; if you see something out of date, please tell us.',
     sourcesCols: { brand: 'Brand', status: 'Official website', why: 'Details' },
-    sourcesStatus: { official: 'Used ✓', possible: 'Allowed, not used yet', robots: 'Its rules say no', blocked: 'Refuses automated readers', unchecked: 'Not checked yet' },
+    sourcesStatus: { official: 'Used ✓', possible: 'Allowed, not used yet', robots: 'Its rules say no', blocked: 'Refuses automated readers', key: 'Needs a private key', unchecked: 'Not checked yet' },
     prefsTitle: 'Preferences',
     prefsEdit: 'Edit defaults',
     prefsLede: 'Set the filters the list opens with, your sizes and how the site looks. Saved in this browser only.',
@@ -221,12 +221,13 @@ export const STRINGS = {
     prefsSaved: 'Saved',
     resetFilters: 'Reset filters',
     feedback: 'Wrong category, a missing brand or an idea? Tell me:',
+    footNav: 'More pages',
     feedbackTitle: 'Feedback',
     creditsTitle: 'Credits',
+    // {sources} is the address of the Sources page, filled in by the build.
     credits: [
-      'Product data: <a href="https://www.uniqlo.com/th/en/">UNIQLO</a>, <a href="https://www.levi.co.th/">Levi\'s</a>, <a href="https://www.skechers.co.th/">Skechers</a>, <a href="https://benlai.co.th/">BENLAI</a>, <a href="https://www.greyhound.co.th/">GREYHOUND</a>, <a href="https://www.jaspal.com/">JASPAL</a>, <a href="https://th.cos.com/th_en/">COS</a> and <a href="https://www.charleskeith.co.th/th-en/">Charles &amp; Keith</a> Thailand (the brands\' own websites), and every other brand from <a href="https://www.central.co.th/en/">Central Online</a>, a third-party marketplace. Items from a brand\'s official website carry a check mark.',
-      'Built with <a href="https://nodejs.org">Node.js</a>, hosted on <a href="https://pages.github.com">GitHub Pages</a> and refreshed by <a href="https://github.com/features/actions">GitHub Actions</a>.',
-      'Made with <a href="https://claude.com/claude-code">Claude Code</a>.',
+      'Product data comes from each brand\'s own Thai store where it allows reading, and from <a href="https://www.central.co.th/en/">Central Online</a>, a third-party marketplace, for the rest. Items from an official store carry a check mark. <a href="{sources}">Every source, brand by brand</a>.',
+      'Open source on <a href="https://github.com/wmanintu/outfit-finder">GitHub</a>. Built with <a href="https://nodejs.org">Node.js</a> and <a href="https://claude.com/claude-code">Claude Code</a>, hosted on <a href="https://pages.github.com">GitHub Pages</a>, refreshed by <a href="https://github.com/features/actions">GitHub Actions</a>.',
     ],
     analyticsNote: 'Visits are counted anonymously with Cloudflare Web Analytics: no cookies, no personal data.',
     back: '← Back to the list',
@@ -250,11 +251,11 @@ export const STRINGS = {
       </ul>
 
       <h2>How it works</h2>
-      <p>Once a week (early Monday morning, Bangkok time) the list is rebuilt from scratch from each brand's Thai online store: the brand's own store for UNIQLO, Levi's, Skechers, BENLAI, GREYHOUND, JASPAL, COS and Charles &amp; Keith,
+      <p>Once a week (early Monday morning, Bangkok time) the list is rebuilt from scratch from each brand's Thai online store: the brand's own store for UNIQLO, Levi's, Skechers, BENLAI, GREYHOUND, JASPAL, Beverly Hills Polo Club, COS and Charles &amp; Keith,
       and Central Online for all other brands (MUJI, Nike, Lacoste and more). Central Online is Central Group's
       marketplace. It shows a seller's name for each product, but does not confirm whether that seller is the brand
       itself, so we don't either. Only items read from a brand's own official website get the check mark next to the brand
-      name (today: UNIQLO, Levi's, Skechers, BENLAI, GREYHOUND, JASPAL, COS and Charles &amp; Keith); everything else says <em>via Central Online</em> (hover to see the seller named there).
+      name (today: UNIQLO, Levi's, Skechers, BENLAI, GREYHOUND, JASPAL, Beverly Hills Polo Club, COS and Charles &amp; Keith); everything else says <em>via Central Online</em> (hover to see the seller named there).
       Charles &amp; Keith's website asks readers to wait 10 seconds between pages, which we do, so its sizes are not checked one by one: a Charles &amp; Keith item is listed when at least one size or colour is in stock. Only items that can be bought,
       in at least one size, are kept. Items that UNIQLO sells only in its shops are marked <em>In stores only</em>.</p>
       <p>Central Online shows 20 products per category page, so for those brands we read every category
@@ -453,10 +454,10 @@ export const STRINGS = {
     schedCols: { when: 'เวลา (เวลาไทย)', what: 'สิ่งที่เกิดขึ้น', takes: 'ใช้เวลา' },
     schedRows: [
       ['วันอาทิตย์ 20:30 น.', 'อ่านข้อมูล Charles &amp; Keith จากเว็บไซต์ของแบรนด์เอง หน้าละ 10 วินาทีตามที่เว็บไซต์ขอ พร้อมกันนั้นอ่าน COS จากเว็บไซต์ของแบรนด์เอง หน้าสินค้าละ 5 วินาที', 'ประมาณ 4.5 ชั่วโมง (COS ประมาณ 45 นาที)'],
-      ['วันจันทร์ ประมาณ 01:00 น.', 'อ่านข้อมูล UNIQLO, Levi\'s, Skechers, BENLAI, GREYHOUND และ JASPAL (เว็บไซต์ของแบรนด์เอง) และทุกแบรนด์บน Central Online จากนั้นสร้างรายการใหม่ จัดเป็นชุด และเผยแพร่', 'ประมาณ 10 นาที'],
+      ['วันจันทร์ ประมาณ 01:00 น.', 'อ่านข้อมูล UNIQLO, Levi\'s, Skechers, BENLAI, GREYHOUND, JASPAL และ Beverly Hills Polo Club (เว็บไซต์ของแบรนด์เอง) และทุกแบรนด์บน Central Online จากนั้นสร้างรายการใหม่ จัดเป็นชุด และเผยแพร่', 'ประมาณ 20 นาที'],
     ],
     schedOtherTitle: 'เวลาอื่น ๆ',
-    schedOther: `<p>รายการจะสร้างใหม่ทุกครั้งที่ตัวเว็บไซต์มีการอัปเดต (ฟีเจอร์ใหม่หรือการแก้ไข) โดยอ่าน UNIQLO, Levi's, Skechers, BENLAI, GREYHOUND, JASPAL และ Central Online ใหม่
+    schedOther: `<p>รายการจะสร้างใหม่ทุกครั้งที่ตัวเว็บไซต์มีการอัปเดต (ฟีเจอร์ใหม่หรือการแก้ไข) โดยอ่าน UNIQLO, Levi's, Skechers, BENLAI, GREYHOUND, JASPAL, Beverly Hills Polo Club และ Central Online ใหม่
       และใช้ข้อมูล Charles &amp; Keith และ COS ที่อ่านไว้ล่าสุด</p>`,
     schedWhyTitle: 'ทำไมอัปเดตสัปดาห์ละครั้ง',
     schedWhy: `<p>Mee Mai ใช้งานได้ฟรีและอ่านข้อมูลจากแต่ละร้านอย่างเบามือ การตรวจสัปดาห์ละครั้งช่วยลดภาระของเว็บไซต์แบรนด์
@@ -479,7 +480,7 @@ export const STRINGS = {
     sourcesNotListed: 'แบรนด์ที่ไม่มีในรายการ',
     sourcesChecked: 'ตรวจสอบด้วยตัวเองเมื่อ {date} เว็บไซต์อาจเปลี่ยนกฎได้ หากพบข้อมูลที่ไม่เป็นปัจจุบัน โปรดแจ้งเรา',
     sourcesCols: { brand: 'แบรนด์', status: 'เว็บไซต์ทางการ', why: 'รายละเอียด' },
-    sourcesStatus: { official: 'ใช้อยู่ ✓', possible: 'อนุญาต แต่ยังไม่ได้ใช้', robots: 'กฎของเว็บไซต์ไม่อนุญาต', blocked: 'ปฏิเสธโปรแกรมอัตโนมัติ', unchecked: 'ยังไม่ได้ตรวจสอบ' },
+    sourcesStatus: { official: 'ใช้อยู่ ✓', possible: 'อนุญาต แต่ยังไม่ได้ใช้', robots: 'กฎของเว็บไซต์ไม่อนุญาต', blocked: 'ปฏิเสธโปรแกรมอัตโนมัติ', key: 'ต้องใช้คีย์ส่วนตัว', unchecked: 'ยังไม่ได้ตรวจสอบ' },
     prefsTitle: 'การตั้งค่า',
     prefsEdit: 'แก้ค่าเริ่มต้น',
     prefsLede: 'ตั้งตัวกรองที่ใช้ทุกครั้งที่เปิดรายการ ไซซ์ของคุณ และหน้าตาของเว็บไซต์ บันทึกไว้ในเบราว์เซอร์นี้เท่านั้น',
@@ -496,12 +497,12 @@ export const STRINGS = {
     prefsSaved: 'บันทึกแล้ว',
     resetFilters: 'ล้างตัวกรอง',
     feedback: 'หมวดหมู่ผิด อยากได้แบรนด์เพิ่ม หรือมีไอเดีย? บอกเราได้ที่',
+    footNav: 'หน้าอื่น ๆ',
     feedbackTitle: 'ติชม',
     creditsTitle: 'เครดิต',
     credits: [
-      'ข้อมูลสินค้า: <a href="https://www.uniqlo.com/th/th/">UNIQLO</a>, <a href="https://www.levi.co.th/">Levi\'s</a>, <a href="https://www.skechers.co.th/">Skechers</a>, <a href="https://benlai.co.th/">BENLAI</a>, <a href="https://www.greyhound.co.th/">GREYHOUND</a>, <a href="https://www.jaspal.com/">JASPAL</a>, <a href="https://th.cos.com/th_th/">COS</a> และ <a href="https://www.charleskeith.co.th/th/">Charles &amp; Keith</a> ประเทศไทย (เว็บไซต์ของแบรนด์เอง) และแบรนด์อื่นทั้งหมดจาก <a href="https://www.central.co.th/th/">Central Online</a> มาร์เก็ตเพลสของบุคคลที่สาม สินค้าจากเว็บไซต์ทางการของแบรนด์มีเครื่องหมายถูก',
-      'สร้างด้วย <a href="https://nodejs.org">Node.js</a> โฮสต์บน <a href="https://pages.github.com">GitHub Pages</a> และอัปเดตด้วย <a href="https://github.com/features/actions">GitHub Actions</a>',
-      'สร้างโดยใช้ <a href="https://claude.com/claude-code">Claude Code</a>',
+      'ข้อมูลสินค้ามาจากร้านออนไลน์ในไทยของแต่ละแบรนด์ที่อนุญาตให้อ่านได้ และจาก <a href="https://www.central.co.th/th/">Central Online</a> มาร์เก็ตเพลสของบุคคลที่สามสำหรับแบรนด์อื่น สินค้าจากร้านทางการมีเครื่องหมายถูก <a href="{sources}">ดูแหล่งข้อมูลทีละแบรนด์</a>',
+      'โอเพนซอร์สบน <a href="https://github.com/wmanintu/outfit-finder">GitHub</a> สร้างด้วย <a href="https://nodejs.org">Node.js</a> และ <a href="https://claude.com/claude-code">Claude Code</a> โฮสต์บน <a href="https://pages.github.com">GitHub Pages</a> อัปเดตด้วย <a href="https://github.com/features/actions">GitHub Actions</a>',
     ],
     analyticsNote: 'นับจำนวนผู้เข้าชมแบบไม่ระบุตัวตนด้วย Cloudflare Web Analytics ไม่ใช้คุกกี้ ไม่เก็บข้อมูลส่วนบุคคล',
     back: '← กลับไปที่รายการ',
@@ -524,10 +525,10 @@ export const STRINGS = {
       </ul>
 
       <h2>ทำงานอย่างไร</h2>
-      <p>สัปดาห์ละครั้ง (เช้ามืดวันจันทร์ เวลาไทย) รายการจะสร้างใหม่ทั้งหมดจากร้านออนไลน์ในไทยของแต่ละแบรนด์ ได้แก่ร้านออนไลน์ของ UNIQLO, Levi's, Skechers, BENLAI, GREYHOUND, JASPAL, COS และ Charles &amp; Keith เอง
+      <p>สัปดาห์ละครั้ง (เช้ามืดวันจันทร์ เวลาไทย) รายการจะสร้างใหม่ทั้งหมดจากร้านออนไลน์ในไทยของแต่ละแบรนด์ ได้แก่ร้านออนไลน์ของ UNIQLO, Levi's, Skechers, BENLAI, GREYHOUND, JASPAL, Beverly Hills Polo Club, COS และ Charles &amp; Keith เอง
       และ Central Online สำหรับแบรนด์อื่นทั้งหมด (MUJI, Nike, Lacoste และอื่น ๆ) Central Online เป็นมาร์เก็ตเพลสของ Central Group
       ซึ่งแสดงชื่อผู้ขายของสินค้าแต่ละชิ้น แต่ไม่ได้ยืนยันว่าผู้ขายนั้นคือแบรนด์เอง เราจึงไม่ยืนยันเช่นกัน
-      เฉพาะสินค้าที่อ่านจากเว็บไซต์ทางการของแบรนด์เท่านั้นที่มีเครื่องหมายถูกหลังชื่อแบรนด์ (ตอนนี้คือ UNIQLO, Levi's, Skechers, BENLAI, GREYHOUND, JASPAL, COS และ Charles &amp; Keith) สินค้าอื่นจะมีข้อความ <em>ผ่าน Central Online</em> (ชี้เพื่อดูชื่อผู้ขาย)
+      เฉพาะสินค้าที่อ่านจากเว็บไซต์ทางการของแบรนด์เท่านั้นที่มีเครื่องหมายถูกหลังชื่อแบรนด์ (ตอนนี้คือ UNIQLO, Levi's, Skechers, BENLAI, GREYHOUND, JASPAL, Beverly Hills Polo Club, COS และ Charles &amp; Keith) สินค้าอื่นจะมีข้อความ <em>ผ่าน Central Online</em> (ชี้เพื่อดูชื่อผู้ขาย)
       เว็บไซต์ของ Charles &amp; Keith ขอให้รอ 10 วินาทีระหว่างแต่ละหน้า ซึ่งเราทำตาม จึงไม่ได้ตรวจสต็อกทีละไซซ์ สินค้า Charles &amp; Keith จะแสดงเมื่อมีของอย่างน้อยหนึ่งไซซ์ ส่วนแบรนด์อื่นเก็บเฉพาะสินค้าที่ซื้อได้อย่างน้อยหนึ่งไซซ์
       สินค้าที่ UNIQLO ขายเฉพาะที่หน้าร้านจะมีป้าย <em>เฉพาะหน้าร้าน</em></p>
       <p>Central Online แสดงสินค้าหน้าละ 20 ชิ้นต่อหมวด เราจึงอ่านทุกหมวดย่อยของแบรนด์ (โปโล ชิโน่ รองเท้าวิ่ง…)
