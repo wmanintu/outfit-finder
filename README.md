@@ -4,10 +4,23 @@ A read-only list of men's and women's clothes, shoes, bags and wallets that you 
 **right now** in Thailand. No accounts, no cart, no payments: each item links
 to the brand's own Thai store.
 
-Pick **Men**, **Women** or **All** (unisex items show in both), then an outfit:
-**Work**, **Weekend**, **Sleep & lounge**, **Shoes**, **Bags** or **Wallets**.
-Then narrow down to a piece: Shirts, Pants, Knitwear, Dresses and so on. You
-can also filter by brand, price and sale items.
+Pick **Men**, **Women** or **All** (unisex items show in both), then an outfit
+(**Work**, **Weekend**, **Sport**, **Sleep & lounge**) or an accessory
+(**Shoes**, **Bags**, **Wallets**, **Belts**). Sport and Shoes split further by
+sport: Running, Training & gym, Yoga, Football, Basketball, Tennis & badminton,
+Golf, Swimming, Cycling, Hiking & outdoor. Then narrow down to a piece: Shirts,
+Pants, Knitwear, Dresses and so on. You can also filter by budget, brand, price
+and sale items.
+
+**Budget:** each brand has a tier in `src/brands.mjs`: ฿ Budget (most clothes
+under about ฿1,000), ฿฿ Mid-range (about ฿1,000–3,000) or ฿฿฿ Premium. This is a
+hand-set rough guide, not data from the stores.
+
+| Tier | Brands |
+| ---- | ------ |
+| ฿ Budget | UNIQLO, GIORDANO, MC JEANS, ARROW, BAOJI |
+| ฿฿ Mid-range | MUJI, LEVI'S, G2000, SKECHERS, ANELLO, NIKE, ADIDAS, UNDER ARMOUR, ASICS |
+| ฿฿฿ Premium | LACOSTE, POLO RALPH LAUREN, TOMMY HILFIGER, COACH, ECCO |
 
 **My sizes:** every brand sizes differently, so you save a size per brand for
 tops, bottoms, waist and shoes. The waist setting matches both inch sizes
@@ -32,12 +45,14 @@ that can be bought now:
 | Brand  | Source | Stock check |
 | ------ | ------ | ----------- |
 | UNIQLO | uniqlo.com/th: the JSON API the Uniqlo website itself uses (not a published API) | Per size, online. "Coming soon" items are skipped. Items Uniqlo sells only in its stores are shown with an *In stores only* badge (their store stock is not checked). |
-| MUJI   | central.co.th, MUJI Thailand's official online store: product data read out of the listing pages (scraping) | Per size, online. |
+| All other brands | central.co.th (Central Online, where these brands sell officially): product data read out of the category pages (scraping) | Per size, online. A category page shows only its first 20 products, so every category of the brand is read (Men → Clothing → Polos…); large categories are only partly covered. |
 
 The list is rebuilt from scratch every run, so anything sold out or no
-longer sold disappears at the next refresh. If a brand fails to load (site
-change, block), nothing is published and the last good list stays up; the
-page says *may be out of date* when the list is over 36 hours old.
+longer sold disappears at the next refresh. If one brand fails to load (site
+change, block), the list is published without it and the page names the
+missing brand. If most brands fail, nothing is published and the last good
+list stays up; the page says *may be out of date* when the list is over 36
+hours old.
 
 H&M: its Thai web store (hm.com/th_th) is offline and H&M is not on Central
 Online, so it has no source yet.
@@ -47,7 +62,7 @@ Online, so it has no source yet.
 Needs [Node.js](https://nodejs.org) 20 or newer. No packages to install.
 
 ```bash
-npm run update   # fetch products into site/data/items.json (about 2 minutes)
+npm run update   # fetch products into site/data/items.json (about 10 minutes)
 npm run dev      # build into dist/ and open http://localhost:5180
 ```
 

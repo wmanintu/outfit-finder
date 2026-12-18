@@ -145,6 +145,7 @@ function homePage(lang) {
   <body data-lang="${lang}">${header(lang, 'home', { withGender: true })}
 
     <nav class="groups wrap" id="groups" aria-label="${esc(S.outfitNav)}"></nav>
+    <nav class="pieces wrap" id="sports" aria-label="${esc(S.sportNav)}" hidden></nav>
     <nav class="pieces wrap" id="pieces" aria-label="${esc(S.pieceNav)}" hidden></nav>
 
     <section class="filters wrap" aria-label="${esc(S.filters)}">
@@ -155,6 +156,12 @@ function homePage(lang) {
       <div class="chips" id="brands" role="group" aria-label="${esc(S.brands)}"></div>
       <button type="button" class="sizes-btn" id="sizes-open">${esc(S.setSizes)}</button>
       <label class="check" id="only-mine-label" hidden><input type="checkbox" id="only-mine" /> ${esc(S.onlyMine)}</label>
+      <label>
+        ${esc(S.budget)}
+        <select id="tier">
+          ${opt('', S.tiers.all)}${opt('budget', S.tiers.budget)}${opt('mid', S.tiers.mid)}${opt('premium', S.tiers.premium)}
+        </select>
+      </label>
       <label>
         ${esc(S.upTo)}
         <select id="max">

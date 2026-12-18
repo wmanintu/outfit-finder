@@ -1,24 +1,56 @@
 // The brands the app collects. To add a brand, add an entry here.
 //
+// tier: the brand's usual price level in Thailand, for the budget filter.
+//   'budget'  -> most clothes under about ฿1,000
+//   'mid'     -> about ฿1,000 - ฿3,000
+//   'premium' -> above about ฿3,000
+// It is a rough guide set here by hand, not taken from the stores.
+//
 // source: 'uniqlo'  -> Uniqlo Thailand's own online store
 // source: 'central' -> any brand sold on Central Online (central.co.th).
 //                      `paths` are the brand's listing pages on that site,
-//                      e.g. https://www.central.co.th/en/muji/men -> 'muji/men'.
-//                      Many brands (Levi's, Lacoste, Adidas, Samsonite...)
-//                      live there, so adding one is usually just a new entry.
+//                      e.g. https://www.central.co.th/en/levis/men -> 'levis/men'.
+//                      `match` lists the brand names the store uses for it
+//                      (default: `name`); other brands on the page are skipped.
+//                      Every subcategory linked from a path is read too; if a
+//                      brand page links none, give its category pages instead.
+
+export const TIERS = ['budget', 'mid', 'premium'];
 
 export const BRANDS = [
+  // Budget
+  { id: 'uniqlo', name: 'UNIQLO', tier: 'budget', source: 'uniqlo' },
+  { id: 'giordano', name: 'GIORDANO', tier: 'budget', source: 'central', paths: ['giordano/men', 'giordano/women', 'giordano/fashion-accessories'] },
+  { id: 'mc-jeans', name: 'MC JEANS', tier: 'budget', source: 'central', paths: ['mc-jeans'] },
+  { id: 'arrow', name: 'ARROW', tier: 'budget', source: 'central', paths: ['arrow'] },
+  { id: 'baoji', name: 'BAOJI', tier: 'budget', source: 'central', paths: ['baoji'] },
+
+  // Mid-range
+  { id: 'muji', name: 'MUJI', tier: 'mid', source: 'central', paths: ['muji/men', 'muji/women', 'muji/fashion-accessories'] },
+  { id: 'levis', name: "LEVI'S", tier: 'mid', source: 'central', paths: ['levis/men', 'levis/women', 'levis/fashion-accessories'] },
+  { id: 'g2000', name: 'G2000', tier: 'mid', source: 'central', paths: ['g2000/men/clothing', 'g2000/women/clothing'] },
+  { id: 'skechers', name: 'SKECHERS', tier: 'mid', source: 'central', paths: ['skechers/men', 'skechers/women'] },
+  { id: 'anello', name: 'ANELLO', tier: 'mid', source: 'central', paths: ['anello'] },
+  // Sportswear
+  { id: 'nike', name: 'NIKE', tier: 'mid', source: 'central', paths: ['nike/men', 'nike/women', 'nike/fashion-accessories'] },
+  { id: 'adidas', name: 'ADIDAS', tier: 'mid', source: 'central', paths: ['adidas/men', 'adidas/women', 'adidas/fashion-accessories'] },
+  { id: 'under-armour', name: 'UNDER ARMOUR', tier: 'mid', source: 'central', paths: ['under-armour'] },
+  { id: 'asics', name: 'ASICS', tier: 'mid', source: 'central', paths: ['asics'] },
+
+  // Premium
+  { id: 'lacoste', name: 'LACOSTE', tier: 'premium', source: 'central', paths: ['lacoste/men', 'lacoste/women', 'lacoste/fashion-accessories'] },
+  { id: 'polo-ralph-lauren', name: 'POLO RALPH LAUREN', tier: 'premium', source: 'central', paths: ['polo-ralph-lauren/men', 'polo-ralph-lauren/women'] },
   {
-    id: 'uniqlo',
-    name: 'UNIQLO',
-    source: 'uniqlo',
-  },
-  {
-    id: 'muji',
-    name: 'MUJI',
+    id: 'tommy-hilfiger',
+    name: 'TOMMY HILFIGER',
+    match: ['TOMMY HILFIGER', 'TOMMY JEANS'],
+    tier: 'premium',
     source: 'central',
-    paths: ['muji/men', 'muji/women', 'muji/fashion-accessories'],
+    paths: ['tommy-hilfiger/men', 'tommy-hilfiger/women', 'tommy-hilfiger/fashion-accessories'],
   },
+  { id: 'coach', name: 'COACH', tier: 'premium', source: 'central', paths: ['coach/fashion-accessories', 'coach/men', 'coach/women'] },
+  { id: 'ecco', name: 'ECCO', tier: 'premium', source: 'central', paths: ['ecco/men/shoes', 'ecco/women/shoes'] },
+
   // H&M Thailand's own web store (hm.com/th_th) is offline, and H&M is not
   // on Central Online, so it has no source yet.
 ];

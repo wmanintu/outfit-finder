@@ -9,7 +9,7 @@ export const STRINGS = {
     siteName: 'Outfit Finder',
     title: 'Outfit Finder · Clothes in stock in Thailand',
     description:
-      "Men's and women's clothes, shoes, bags and wallets from UNIQLO and MUJI that you can buy in Thailand right now, with sizes in stock. Updated every 6 hours.",
+      "Men's and women's outfits for work, weekend, sport and sleep, plus shoes, bags and wallets, from budget to premium brands (UNIQLO, MUJI, Levi's, Nike, Lacoste and more) that you can buy in Thailand right now, with sizes in stock. Updated every 6 hours.",
     tagline: 'Clothes you can buy in Thailand right now.',
     otherLang: 'ภาษาไทย',
     themeDark: 'Switch to dark mode',
@@ -20,11 +20,30 @@ export const STRINGS = {
       all: 'Everything',
       work: 'Work',
       weekend: 'Weekend',
+      sport: 'Sport',
       sleepwear: 'Sleep & lounge',
       shoes: 'Shoes',
       bags: 'Bags',
       wallets: 'Wallets',
+      belts: 'Belts',
     },
+    accessoriesLabel: 'Accessories',
+    sportNav: 'Sport',
+    sports: {
+      '': 'All sports',
+      running: 'Running',
+      training: 'Training & gym',
+      yoga: 'Yoga & pilates',
+      football: 'Football',
+      basketball: 'Basketball',
+      racket: 'Tennis & badminton',
+      golf: 'Golf',
+      swimming: 'Swimming',
+      cycling: 'Cycling',
+      outdoor: 'Hiking & outdoor',
+    },
+    budget: 'Budget',
+    tiers: { all: 'Any budget', budget: '฿ Budget', mid: '฿฿ Mid-range', premium: '฿฿฿ Premium' },
     pieces: {
       '': 'All pieces',
       Wallets: 'Wallets',
@@ -34,6 +53,7 @@ export const STRINGS = {
       'Shoulder bags': 'Shoulder bags',
       Totes: 'Totes',
       'Other bags': 'Other bags',
+      Swimwear: 'Swimwear',
       Pyjamas: 'Sleepwear',
       Belts: 'Belts',
       'Jackets & coats': 'Jackets & coats',
@@ -76,6 +96,7 @@ export const STRINGS = {
     loadError: 'Could not load the product list. Try again later.',
     status: '{n} items in stock · checked {ago}',
     stale: 'may be out of date',
+    missingBrands: 'not updated this time: {brands}',
     minsAgo: '{n} min ago',
     hoursAgo: '{n} hours ago',
     hourAgo: '1 hour ago',
@@ -97,7 +118,7 @@ export const STRINGS = {
     aboutLink: 'About & mission',
     creditsTitle: 'Credits',
     credits: [
-      'Product data: <a href="https://www.uniqlo.com/th/en/">UNIQLO Thailand</a> and MUJI via <a href="https://www.central.co.th/en/muji">Central Online</a>.',
+      'Product data: <a href="https://www.uniqlo.com/th/en/">UNIQLO Thailand</a>, and every other brand from <a href="https://www.central.co.th/en/">Central Online</a>.',
       'Built with <a href="https://nodejs.org">Node.js</a>, hosted on <a href="https://pages.github.com">GitHub Pages</a> and refreshed by <a href="https://github.com/features/actions">GitHub Actions</a>.',
       'Made with <a href="https://claude.com/claude-code">Claude Code</a>.',
     ],
@@ -124,8 +145,15 @@ export const STRINGS = {
 
       <h2>How it works</h2>
       <p>Every 6 hours the list is rebuilt from scratch from each brand's Thai online store: UNIQLO's own store,
-      and MUJI's official store on Central Online. Only items that can be bought, in at least one size, are kept.
-      Items that UNIQLO sells only in its shops are marked <em>In stores only</em>.</p>
+      and Central Online for all other brands (MUJI, Levi's, Nike, Lacoste and more). Only items that can be bought,
+      in at least one size, are kept. Items that UNIQLO sells only in its shops are marked <em>In stores only</em>.</p>
+      <p>Central Online shows 20 products per category page, so for those brands we read every category
+      (polos, chinos, running shoes…) and take the first 20 of each. Large categories are only partly covered.</p>
+
+      <h2>Budget</h2>
+      <p>Brands are grouped by their usual price in Thailand: <strong>฿ Budget</strong> (most clothes under about ฿1,000),
+      <strong>฿฿ Mid-range</strong> (about ฿1,000–3,000) and <strong>฿฿฿ Premium</strong> (above about ฿3,000).
+      This is our own rough guide, not something the brands say; use the price filter for an exact limit.</p>
       <p>Brand websites change without notice, so now and then a brand may be missing for a few hours. If a refresh
       fails, the previous list stays up and the page tells you when it was last checked.</p>`,
   },
@@ -135,7 +163,7 @@ export const STRINGS = {
     siteName: 'Outfit Finder',
     title: 'Outfit Finder · เสื้อผ้าที่มีของจริงในไทย',
     description:
-      'เสื้อผ้า รองเท้า กระเป๋า และกระเป๋าสตางค์ ผู้ชายและผู้หญิง จาก UNIQLO และ MUJI ที่ซื้อได้จริงในไทยตอนนี้ พร้อมไซซ์ที่มีสต็อก อัปเดตทุก 6 ชั่วโมง',
+      'ชุดใส่ทำงาน วันหยุด กีฬา และชุดนอน ผู้ชายและผู้หญิง พร้อมรองเท้า กระเป๋า และกระเป๋าสตางค์ จากแบรนด์ราคาประหยัดถึงพรีเมียม (UNIQLO, MUJI, Levi\'s, Nike, Lacoste และอื่น ๆ) ที่ซื้อได้จริงในไทยตอนนี้ พร้อมไซซ์ที่มีสต็อก อัปเดตทุก 6 ชั่วโมง',
     tagline: 'เสื้อผ้าที่ซื้อได้จริงในไทย ตอนนี้',
     otherLang: 'English',
     themeDark: 'เปลี่ยนเป็นโหมดมืด',
@@ -146,11 +174,30 @@ export const STRINGS = {
       all: 'ทั้งหมด',
       work: 'ใส่ทำงาน',
       weekend: 'วันหยุด',
+      sport: 'กีฬา',
       sleepwear: 'ชุดนอนและชุดอยู่บ้าน',
       shoes: 'รองเท้า',
       bags: 'กระเป๋า',
       wallets: 'กระเป๋าสตางค์',
+      belts: 'เข็มขัด',
     },
+    accessoriesLabel: 'เครื่องประดับ',
+    sportNav: 'กีฬา',
+    sports: {
+      '': 'ทุกกีฬา',
+      running: 'วิ่ง',
+      training: 'ออกกำลังกายและฟิตเนส',
+      yoga: 'โยคะและพิลาทิส',
+      football: 'ฟุตบอล',
+      basketball: 'บาสเกตบอล',
+      racket: 'เทนนิสและแบดมินตัน',
+      golf: 'กอล์ฟ',
+      swimming: 'ว่ายน้ำ',
+      cycling: 'ปั่นจักรยาน',
+      outdoor: 'เดินป่าและกลางแจ้ง',
+    },
+    budget: 'งบประมาณ',
+    tiers: { all: 'ทุกงบ', budget: '฿ ประหยัด', mid: '฿฿ ระดับกลาง', premium: '฿฿฿ พรีเมียม' },
     pieces: {
       '': 'ทุกประเภท',
       Wallets: 'กระเป๋าสตางค์',
@@ -160,6 +207,7 @@ export const STRINGS = {
       'Shoulder bags': 'กระเป๋าสะพาย',
       Totes: 'กระเป๋าโท้ท',
       'Other bags': 'กระเป๋าอื่น ๆ',
+      Swimwear: 'ชุดว่ายน้ำ',
       Pyjamas: 'ชุดนอนและชุดอยู่บ้าน',
       Belts: 'เข็มขัด',
       'Jackets & coats': 'แจ็กเก็ตและโค้ต',
@@ -202,6 +250,7 @@ export const STRINGS = {
     loadError: 'โหลดรายการสินค้าไม่ได้ ลองใหม่อีกครั้งภายหลัง',
     status: 'มีสต็อก {n} รายการ · ตรวจล่าสุด {ago}',
     stale: 'ข้อมูลอาจไม่เป็นปัจจุบัน',
+    missingBrands: 'รอบนี้อัปเดตไม่ได้: {brands}',
     minsAgo: '{n} นาทีที่แล้ว',
     hoursAgo: '{n} ชั่วโมงที่แล้ว',
     hourAgo: '1 ชั่วโมงที่แล้ว',
@@ -223,7 +272,7 @@ export const STRINGS = {
     aboutLink: 'เกี่ยวกับเราและพันธกิจ',
     creditsTitle: 'เครดิต',
     credits: [
-      'ข้อมูลสินค้า: <a href="https://www.uniqlo.com/th/th/">UNIQLO ประเทศไทย</a> และ MUJI ผ่าน <a href="https://www.central.co.th/th/muji">Central Online</a>',
+      'ข้อมูลสินค้า: <a href="https://www.uniqlo.com/th/th/">UNIQLO ประเทศไทย</a> และแบรนด์อื่นทั้งหมดจาก <a href="https://www.central.co.th/th/">Central Online</a>',
       'สร้างด้วย <a href="https://nodejs.org">Node.js</a> โฮสต์บน <a href="https://pages.github.com">GitHub Pages</a> และอัปเดตด้วย <a href="https://github.com/features/actions">GitHub Actions</a>',
       'สร้างโดยใช้ <a href="https://claude.com/claude-code">Claude Code</a>',
     ],
@@ -249,8 +298,15 @@ export const STRINGS = {
 
       <h2>ทำงานอย่างไร</h2>
       <p>ทุก 6 ชั่วโมง รายการจะสร้างใหม่ทั้งหมดจากร้านออนไลน์ในไทยของแต่ละแบรนด์ ได้แก่ร้านออนไลน์ของ UNIQLO
-      และร้านทางการของ MUJI บน Central Online โดยเก็บเฉพาะสินค้าที่ซื้อได้อย่างน้อยหนึ่งไซซ์
+      และ Central Online สำหรับแบรนด์อื่นทั้งหมด (MUJI, Levi's, Nike, Lacoste และอื่น ๆ) โดยเก็บเฉพาะสินค้าที่ซื้อได้อย่างน้อยหนึ่งไซซ์
       สินค้าที่ UNIQLO ขายเฉพาะที่หน้าร้านจะมีป้าย <em>เฉพาะหน้าร้าน</em></p>
+      <p>Central Online แสดงสินค้าหน้าละ 20 ชิ้นต่อหมวด เราจึงอ่านทุกหมวดย่อยของแบรนด์ (โปโล ชิโน่ รองเท้าวิ่ง…)
+      และเก็บ 20 ชิ้นแรกของแต่ละหมวด หมวดที่มีสินค้ามากจึงอาจแสดงไม่ครบ</p>
+
+      <h2>งบประมาณ</h2>
+      <p>แบรนด์ถูกจัดกลุ่มตามราคาปกติในไทย: <strong>฿ ประหยัด</strong> (เสื้อผ้าส่วนใหญ่ต่ำกว่าประมาณ ฿1,000)
+      <strong>฿฿ ระดับกลาง</strong> (ประมาณ ฿1,000–3,000) และ <strong>฿฿฿ พรีเมียม</strong> (สูงกว่าประมาณ ฿3,000)
+      เป็นการประมาณของเราเอง ไม่ใช่ข้อมูลจากแบรนด์ หากต้องการจำกัดราคาแน่นอนให้ใช้ตัวกรองราคา</p>
       <p>เว็บไซต์ของแบรนด์อาจเปลี่ยนแปลงโดยไม่แจ้งล่วงหน้า บางครั้งบางแบรนด์จึงอาจหายไปสักสองสามชั่วโมง
       หากการอัปเดตล้มเหลว รายการเดิมจะยังแสดงอยู่ และหน้าเว็บจะบอกว่าตรวจล่าสุดเมื่อไร</p>`,
   },

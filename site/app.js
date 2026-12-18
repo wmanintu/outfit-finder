@@ -8,7 +8,9 @@ const GENDERS = ['men', 'women', 'all'];
 const $ = (id) => document.getElementById(id);
 
 // Filters live in the URL hash (shareable) and in localStorage (remembered).
-const defaults = { gender: 'all', group: 'all', piece: '', q: '', brands: [], onlyMine: true, max: '', sort: '', deals: false };
+const defaults = { gender: 'all', group: 'all', sport: '', piece: '', tier: '', q: '', brands: [], onlyMine: true, max: '', sort: '', deals: false };
+// Sport kinds are shown for these groups.
+const SPORT_GROUPS = ['sport', 'shoes'];
 const load = (key, fallback) => {
   try {
     return JSON.parse(localStorage.getItem(key)) ?? fallback;
@@ -30,15 +32,17 @@ try {
   const fromHash = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
   if (fromHash.group) state.group = fromHash.group;
   state.piece = fromHash.piece || (fromHash.group ? '' : state.piece);
+  state.sport = fromHash.sport || (fromHash.group ? '' : state.sport);
 } catch {}
 
-let data = { items: [], brands: [], groups: [], pieces: [] };
+let data = { items: [], brands: [], groups: [], outfits: [], accessories: [], sports: [], pieces: [] };
 let shown = PAGE;
 
 function save() {
   store('outfit-filters', state);
   const h = new URLSearchParams();
   if (state.group !== 'all') h.set('group', state.group);
+  if (state.sport) h.set('sport', state.sport);
   if (state.piece) h.set('piece', state.piece);
   history.replaceState(null, '', h.size ? `#${h}` : location.pathname);
 }
@@ -64,14 +68,21 @@ function fitsSize(item) {
 
 const fitsGender = (item) => state.gender === 'all' || item.gender === 'unisex' || item.gender === state.gender;
 
-function filtered({ ignoreGroup = false, ignorePiece = false } = {}) {
+const fitsTier = (item) => !state.tier || item.tier === state.tier;
+const brandsInTier = () => data.brands.filter((b) => !state.tier || b.tier === state.tier);
+
+function filtered({ ignoreGroup = false, ignoreSport = false, ignorePiece = false } = {}) {
   const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
   const max = Number(state.max) || Infinity;
+  // Brands picked earlier that are outside the chosen budget do not count.
+  const chosen = state.brands.filter((n) => brandsInTier().some((b) => b.name === n));
   let list = data.items.filter(
     (i) =>
       (ignoreGroup || state.group === 'all' || i.groups.includes(state.group)) &&
+      (ignoreGroup || ignoreSport || !state.sport || !SPORT_GROUPS.includes(state.group) || i.sports?.includes(state.sport)) &&
       (ignoreGroup || ignorePiece || !state.piece || i.type === state.piece) &&
-      (state.brands.length === 0 || state.brands.includes(i.brand)) &&
+      fitsTier(i) &&
+      (chosen.length === 0 || chosen.includes(i.brand)) &&
       i.price <= max &&
       (!state.deals || i.price < i.fullPrice) &&
       fitsGender(i) &&
@@ -79,7 +90,7 @@ function filtered({ ignoreGroup = false, ignorePiece = false } = {}) {
       words.every((w) => i._text.includes(w)),
   );
   const off = (i) => 1 - i.price / i.fullPrice;
-  // Store order: follow each brand's own men's or women's listing.
+  // Store order: follow each brand's own men's or women's listing, brands mixed.
   if (!state.sort && state.gender !== 'all') {
     const pos = (i) => i.rank?.[state.gender] ?? 1e6;
     list = [...list].sort((a, b) => pos(a) - pos(b));
@@ -115,16 +126,45 @@ function renderGender() {
   );
 }
 
+// First row: outfits (Work, Weekend, Sport, Sleep), then accessories.
 function renderGroups() {
   const base = filtered({ ignoreGroup: true });
+  const tab = (g) => {
+    const n = g === 'all' ? base.length : base.filter((i) => i.groups.includes(g)).length;
+    return button('tab', `${esc(t(lang, `groups.${g}`))} <span>${n}</span>`, state.group === g, () => {
+      state.group = g;
+      state.piece = '';
+      state.sport = '';
+    });
+  };
+  const label = (key) => Object.assign(document.createElement('span'), { className: 'label', textContent: t(lang, key) });
+  const divider = Object.assign(document.createElement('span'), { className: 'divider' });
+  divider.setAttribute('aria-hidden', 'true');
+  const outfits = data.outfits?.length ? data.outfits : data.groups;
+  const accessories = data.accessories ?? [];
   $('groups').replaceChildren(
-    ...['all', ...data.groups].map((g) => {
-      const n = g === 'all' ? base.length : base.filter((i) => i.groups.includes(g)).length;
-      return button('tab', `${esc(t(lang, `groups.${g}`))} <span>${n}</span>`, state.group === g, () => {
-        state.group = g;
+    tab('all'),
+    ...outfits.map(tab),
+    ...(accessories.length ? [divider, label('accessoriesLabel'), ...accessories.map(tab)] : []),
+  );
+}
+
+// Under Sport and Shoes: the kind of sport (Running, Football...).
+function renderSports() {
+  const show = SPORT_GROUPS.includes(state.group);
+  const base = show ? filtered({ ignoreSport: true, ignorePiece: true }) : [];
+  const counts = {};
+  for (const i of base) for (const s of i.sports ?? []) counts[s] = (counts[s] ?? 0) + 1;
+  const kinds = (data.sports ?? []).filter((s) => counts[s]);
+  if (state.sport && !counts[state.sport]) state.sport = '';
+  $('sports').hidden = !show || kinds.length < 1;
+  $('sports').replaceChildren(
+    ...['', ...kinds].map((s) =>
+      button('piece', `${esc(t(lang, `sports.${s}`))} <span>${s ? counts[s] : base.length}</span>`, state.sport === s, () => {
+        state.sport = s;
         state.piece = '';
-      });
-    }),
+      }),
+    ),
   );
 }
 
@@ -147,7 +187,7 @@ function renderPieces() {
 
 function renderBrands() {
   $('brands').replaceChildren(
-    ...data.brands.map((br) =>
+    ...brandsInTier().map((br) =>
       button('chip', esc(br.name), state.brands.includes(br.name), () => {
         state.brands = state.brands.includes(br.name) ? state.brands.filter((n) => n !== br.name) : [...state.brands, br.name];
       }),
@@ -170,7 +210,7 @@ function sizeOptions(brand, area) {
 
 function renderSizesDialog() {
   const areas = Object.keys(AREAS);
-  const rows = data.brands
+  const rows = brandsInTier()
     .map((br) => {
       const cells = areas.map((area) => {
         const opts = sizeOptions(br.name, area);
@@ -234,6 +274,7 @@ function render() {
 }
 
 function update() {
+  renderSports();
   renderPieces();
   save();
   renderGender();
@@ -255,7 +296,7 @@ function bindControls() {
       update();
     }, 150);
   };
-  for (const id of ['max', 'sort']) {
+  for (const id of ['tier', 'max', 'sort']) {
     $(id).value = state[id];
     $(id).onchange = () => {
       state[id] = $(id).value;
@@ -304,11 +345,14 @@ async function main() {
   if (!['all', ...data.groups].includes(state.group)) state.group = 'all';
   if (!GENDERS.includes(state.gender)) state.gender = 'all';
   state.brands = state.brands.filter((b) => data.brands.some((x) => x.name === b));
+  if (!['', ...(data.tiers ?? [])].includes(state.tier)) state.tier = '';
+  if (!(data.sports ?? []).includes(state.sport)) state.sport = '';
 
   const old = Date.now() - new Date(data.updatedAt) > 36 * 3600 * 1000;
   $('status').innerHTML =
     esc(t(lang, 'status', { n: data.items.length, ago: ago(data.updatedAt) })) +
-    (old ? ` · <strong>${esc(t(lang, 'stale'))}</strong>` : '');
+    (old ? ` · <strong>${esc(t(lang, 'stale'))}</strong>` : '') +
+    (data.missing?.length ? ` · <strong>${esc(t(lang, 'missingBrands', { brands: data.missing.join(', ') }))}</strong>` : '');
   update();
 }
 

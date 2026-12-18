@@ -1,6 +1,6 @@
 // Central Online (central.co.th): brand listing pages. Each page carries its
 // product data (with stock) inside the HTML, so we read it from there.
-import { get } from '../http.mjs';
+import { get, mapLimit } from '../http.mjs';
 
 const SITE = 'https://www.central.co.th';
 const ASSETS = 'https://assets.central.co.th/';
@@ -47,13 +47,35 @@ function hitsOf(flight) {
 const str = (v) => (typeof v === 'string' && !v.startsWith('$') ? v : '');
 const arr = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && !x.startsWith('$')) : []);
 
-async function listPath(path) {
+// A listing page shows only its first 20 products, and further pages are
+// loaded by the site's own search service, which we do not use. So we walk
+// the brand's category tree instead (Men -> Clothing -> Polos ...): each
+// smaller category shows its own first 20, which together cover most of a
+// brand. A category with more than 20 products is still only partly seen.
+const MAX_PAGES = 150;
+const SKIP_PATH = /(underwear|lingerie|innerwear|socks|kids|baby|mom|beauty|fragrance|perfume|watch|jewel|eyewear|sunglass|home|travel|luggage)/;
+
+async function listPath(root) {
+  const seen = new Set([root]);
+  let level = [root];
   const all = [];
-  for (let page = 1; page <= 30; page++) {
-    const html = await get(`${SITE}/en/${path}${page > 1 ? `?page=${page}` : ''}`, { json: false });
-    const { hits, pages } = hitsOf(pageData(html));
-    all.push(...hits);
-    if (page >= pages || hits.length === 0) break;
+  while (level.length && seen.size <= MAX_PAGES) {
+    const pages = await mapLimit(level, 4, async (path) => {
+      const html = await get(`${SITE}/en/${path}`, { json: false });
+      const children = [...html.matchAll(/\/en\/([a-z0-9\-/]+)/g)]
+        .map((m) => m[1].replace(/\/$/, ''))
+        .filter((p) => p.startsWith(`${path}/`) && !SKIP_PATH.test(p.slice(root.length)));
+      return { hits: hitsOf(pageData(html)).hits, children };
+    });
+    level = [];
+    for (const { hits, children } of pages) {
+      all.push(...hits);
+      for (const ch of children) {
+        if (seen.has(ch) || seen.size > MAX_PAGES) continue;
+        seen.add(ch);
+        level.push(ch);
+      }
+    }
   }
   return all;
 }
@@ -62,12 +84,13 @@ export async function fetchCentral(brand) {
   // One listing row is one size of a product; group sizes under their parent.
   const products = new Map();
   const position = { men: 0, women: 0 };
+  const names = new Set((brand.match ?? [brand.name]).map((n) => n.toLowerCase()));
   for (const path of brand.paths) {
     const listedFor = /\/men\b/.test(path) ? ['men'] : /\/women\b/.test(path) ? ['women'] : ['men', 'women'];
     for (const h of await listPath(path)) {
       const pos = {};
       for (const g of listedFor) pos[g] = position[g]++;
-      if (str(h.brand_name).toLowerCase() !== brand.name.toLowerCase()) continue;
+      if (!names.has(str(h.brand_name).toLowerCase())) continue;
       const genders = arr(h.gender_standardize_en);
       const cats = arr(h.categories_en);
       const name = str(h.name_en);

@@ -90,6 +90,9 @@ dialog .link { font: inherit; font-size: 14px; cursor: pointer; border: 0; backg
 .tab span { color: var(--muted); font-size: 13px; margin-left: 2px; }
 .tab[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .tab[aria-pressed='true'] span { color: var(--tab-count); }
+.groups .divider { flex: none; align-self: stretch; width: 1px; background: var(--line); margin: 4px 8px; }
+.groups .label { flex: none; align-self: center; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-right: 2px; }
+#sports { border-bottom: 0; padding-bottom: 0; }
 
 .pieces { display: flex; gap: 4px 18px; overflow-x: auto; padding-top: 12px; padding-bottom: 2px; scrollbar-width: none; border-bottom: 1px solid var(--line); }
 .pieces[hidden] { display: none; }
@@ -106,7 +109,8 @@ input[type='search'], select {
   border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
 }
 input[type='search']:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.chips { display: flex; gap: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 100%; order: 10; }
+.chip { white-space: nowrap; }
 .chip { font: inherit; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; cursor: pointer; padding: 7px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
 .chip[aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .check input { accent-color: var(--accent); }
