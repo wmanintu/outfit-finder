@@ -469,6 +469,9 @@ await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 for (const f of ['app.js', 'common.js', 'i18n.js', 'prefs.js', 'list.js', 'render.js', 'schedule.js', 'shopping.js', 'settings.js', 'style.css']) await cp(new URL(f, site), new URL(f, dist));
 await cp(new URL('data/', site), new URL('data/', dist), { recursive: true });
+// Files served as they are at the site's root, such as Google Search
+// Console's ownership check (google<code>.html).
+await cp(new URL('static/', site), dist, { recursive: true });
 
 for (const lang of Object.keys(STRINGS)) {
   for (const [page, render] of Object.entries({ home: homePage, about: aboutPage, sources: sourcesPage, schedule: schedulePage, list: listPage, settings: settingsPage })) {
