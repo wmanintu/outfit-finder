@@ -20,9 +20,28 @@ const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', '3XL', '4XL'
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function page(url) {
+// A store that does not answer (a dropped connection or a timeout, which
+// happens now and then) is asked again twice, 30 seconds apart. A refusal
+// (HTTP 403/429) is never retried.
+async function page(url, tries = 3) {
+  for (let i = 1; ; i++) {
+    try {
+      return await pageOnce(url);
+    } catch (err) {
+      if (err.refused || i >= tries) throw err;
+      console.log(`  ${url}: ${err.message}, trying again in 30 s`);
+      await sleep(30_000);
+    }
+  }
+}
+
+async function pageOnce(url) {
   const res = await fetch(url, { headers: { 'user-agent': UA, accept: 'application/json' }, signal: AbortSignal.timeout(60_000) });
-  if (res.status === 403 || res.status === 429) throw new Error(`the store refused the reader (HTTP ${res.status}), stopping`);
+  if (res.status === 403 || res.status === 429) {
+    const err = new Error(`the store refused the reader (HTTP ${res.status}), stopping`);
+    err.refused = true;
+    throw err;
+  }
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
   return res.json();
 }

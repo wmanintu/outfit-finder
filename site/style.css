@@ -408,3 +408,14 @@ body.staff .lgroup h2 { font-size: 26px; }
 @media (hover: hover) {
   .colors[title] { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
 }
+
+/* Loading placeholders (see SK_TEXT in scripts/build.mjs): the real shapes,
+   greyed out and gently pulsing, until the product list has loaded. */
+.sk {
+  color: transparent !important; background: var(--line) !important; border-color: transparent !important;
+  pointer-events: none; user-select: none; animation: sk-pulse 1.4s ease-in-out infinite;
+}
+.piece.sk { background: linear-gradient(var(--line), var(--line)) center / 100% 12px no-repeat !important; border-radius: 4px; }
+.seg .sk { opacity: 1; }
+@keyframes sk-pulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }

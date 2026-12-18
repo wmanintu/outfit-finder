@@ -113,12 +113,21 @@ function header(lang, page, { withGender = false } = {}) {
                     data-label-dark="${esc(t(lang, 'themeDark'))}" data-label-light="${esc(t(lang, 'themeLight'))}"
                     aria-label="${esc(t(lang, 'themeDark'))}">${THEME_ICONS}</button>
           </div>
-          ${withGender ? `<div class="seg" id="gender" role="group" aria-label="${esc(t(lang, 'shoppingFor'))}"></div>
+          ${withGender ? `<div class="seg" id="gender" role="group" aria-label="${esc(t(lang, 'shoppingFor'))}">${skButtons(SK_TEXT.seg)}</div>
           <p class="status" id="status">${esc(t(lang, 'loading'))}</p>` : ''}
         </div>
       </div>
     </header>`;
 }
+
+// Grey placeholder shapes shown while the product list loads, at the size of
+// what replaces them (app.js swaps them out), so nothing jumps when the tabs
+// appear. The hidden text only gives each shape a natural width.
+const SK_TEXT = { seg: ['Men', 'Women', 'All'], section: ['Clothes 0000', 'Accessories 0000'],
+  tabs: ['All clothes 0000', 'Work 0000', 'Casual 0000', 'Formal & events 000', 'Sport 000', 'Beach & resort 00', 'Rainy season 00', 'Cold weather 000'],
+  pieces: ['All types 0000', 'Shirts 000', 'Polos 000', 'T-shirts 0000', 'Blouses 00', 'Tops 000', 'Knitwear 000', 'Hoodies 000', 'Jackets 000', 'Pants 000'] };
+const skButtons = (texts) => texts.map((x) => `<button type="button" class="sk" tabindex="-1" aria-hidden="true" disabled>${x}</button>`).join('');
+const skRow = (cls, texts) => `<div class="scroll-row">${texts.map((x) => `<span class="${cls} sk" aria-hidden="true">${esc(x)}</span>`).join('')}</div>`;
 
 function footer(lang, page) {
   const root = rootOf(PAGES[page][lang]);
@@ -199,10 +208,10 @@ function homePage(lang) {
   return `${head(lang, 'home', { title: S.title, description: S.description, jsonLd })}
   <body data-lang="${lang}">${header(lang, 'home', { withGender: true })}
 
-    <div class="wrap section-row"><div class="seg section-seg" id="section" role="group" aria-label="${esc(S.sectionNav)}"></div></div>
-    <nav class="groups wrap" id="groups" aria-label="${esc(S.outfitNav)}"></nav>
+    <div class="wrap section-row"><div class="seg section-seg" id="section" role="group" aria-label="${esc(S.sectionNav)}">${skButtons(SK_TEXT.section)}</div></div>
+    <nav class="groups wrap" id="groups" aria-label="${esc(S.outfitNav)}" aria-busy="true">${skRow('tab', SK_TEXT.tabs)}</nav>
     <nav class="pieces wrap" id="sports" aria-label="${esc(S.sportNav)}" hidden></nav>
-    <nav class="pieces wrap" id="pieces" aria-label="${esc(S.pieceNav)}" hidden></nav>
+    <nav class="pieces wrap" id="pieces" aria-label="${esc(S.pieceNav)}" aria-busy="true">${skRow('piece', SK_TEXT.pieces)}</nav>
 
     <section class="filters wrap" aria-label="${esc(S.filters)}">
       <label class="search">

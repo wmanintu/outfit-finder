@@ -161,6 +161,8 @@ function renderGroups() {
   const allTab = tab('all');
   allTab.firstChild.textContent = t(lang, state.section === 'accessories' ? 'groups.allAccessories' : 'groups.allOutfits') + ' ';
   $('groups').replaceChildren(allTab, ...sectionGroups().map(tab));
+  $('groups').removeAttribute('aria-busy');
+  $('pieces').removeAttribute('aria-busy');
 }
 
 // Under Sport and Shoes: the kind of sport (Running, Football...).
@@ -461,6 +463,10 @@ async function main() {
     setStores(data.stores);
   } catch {
     $('status').textContent = t(lang, 'loadError');
+    // No tabs to show: take the loading placeholders away (the pre-built
+    // products stay).
+    for (const id of ['gender', 'section', 'groups', 'pieces']) $(id).replaceChildren();
+    for (const id of ['groups', 'pieces']) $(id).removeAttribute('aria-busy');
     return;
   }
   for (const i of data.items) {
