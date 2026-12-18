@@ -36,6 +36,7 @@ export const CATEGORY_MAP = {
   'shoes / shoe accessories': { skip: true },
   'sports apparel / sports bra': { skip: true },
   underwear: { skip: true },
+  'charleskeith / other': { skip: true }, // sunglasses, jewellery, charms
 
   // --- Accessories --------------------------------------------------------
   'accessories / belts': { group: 'belts', piece: 'Belts' },
@@ -157,6 +158,11 @@ function centralKeys(category) {
 // The keys to try for a product, most specific first. The first is the one
 // reported when nothing matches.
 export function categoryKeys(item) {
+  // Charles & Keith: categories named like Central Online's (see its source).
+  if (/charleskeith\.co\.th/.test(item.url)) {
+    const parts = (item.category || 'other').split(' / ');
+    return parts.map((_, i) => parts.slice(0, parts.length - i).join(' / ')).concat(item.category === 'other' ? ['charleskeith / other'] : []);
+  }
   if (/uniqlo\.com/.test(item.url)) {
     const sections = item.category.split(' / ').filter(Boolean);
     return sections.length ? sections.map((s) => `uniqlo / ${s.toLowerCase()}`) : ['uniqlo / (none)'];

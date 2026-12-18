@@ -49,14 +49,15 @@ that can be bought now:
 | Brand  | Source | Stock check |
 | ------ | ------ | ----------- |
 | UNIQLO | uniqlo.com/th: the JSON API the Uniqlo website itself uses (not a published API) | Per size, online. "Coming soon" items are skipped. Items Uniqlo sells only in its stores are shown with an *In stores only* badge (their store stock is not checked). |
+| Charles & Keith | charleskeith.co.th, the brand's own store: product pages listed in its sitemap, reading the product data each page publishes for search engines (schema.org JSON-LD). Its robots.txt asks for 10 seconds between pages and disallows the category grids, so a full read (~1,500 pages) takes ~4.5 h and runs in its own weekly workflow (`.github/workflows/charleskeith.yml`); other runs reuse its last result from the Actions cache. | Per product (in stock in at least one size or colour). Stock per size is not read. |
 | All other brands | central.co.th (Central Online, where these brands sell officially): product data read out of the category pages (scraping) | Per size, online. A category page shows only its first 20 products, so every category of the brand is read (Men → Clothing → Polos…); large categories are only partly covered. |
 
 The list is rebuilt from scratch every run, so anything sold out or no
 longer sold disappears at the next refresh. If one brand fails to load (site
 change, block), the list is published without it and the page names the
 missing brand. If most brands fail, nothing is published and the last good
-list stays up; the page says *may be out of date* when the list is over 36
-hours old.
+list stays up; the page says *may be out of date* when the list is over 9 days
+old.
 
 H&M: its Thai web store (hm.com/th_th) is offline and H&M is not on Central
 Online, so it has no source yet.

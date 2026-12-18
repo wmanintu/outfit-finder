@@ -7,6 +7,10 @@
 // It is a rough guide set here by hand, not taken from the stores.
 //
 // source: 'uniqlo'  -> Uniqlo Thailand's own online store
+// source: 'charleskeith' -> Charles & Keith Thailand's own online store. Read
+//                      slowly (robots.txt asks for 10 s between pages), so it
+//                      is `slow`: fetched by its own weekly workflow, not by
+//                      every update (see src/sources/charleskeith.mjs).
 // source: 'central' -> any brand sold on Central Online (central.co.th).
 //                      `paths` are the brand's listing pages on that site,
 //                      e.g. https://www.central.co.th/en/levis/men -> 'levis/men'.
@@ -33,6 +37,7 @@ export const TIERS = ['budget', 'mid', 'premium'];
 // read from Central Online.
 export const STORES = {
   uniqlo: { name: 'uniqlo.com/th', official: true, host: 'www.uniqlo.com', url: 'https://www.uniqlo.com/th/' },
+  charleskeith: { name: 'charleskeith.co.th', official: true, host: 'www.charleskeith.co.th', url: 'https://www.charleskeith.co.th/th-en/' },
   // A marketplace; the seller's name is kept per product, as shown there.
   central: { name: 'Central Online', official: false, url: 'https://www.central.co.th/' },
 };
@@ -51,6 +56,7 @@ export const BRANDS = [
   { id: 'g2000', name: 'G2000', tier: 'mid', source: 'central', paths: ['g2000/men/clothing', 'g2000/women/clothing'] },
   { id: 'skechers', name: 'SKECHERS', tier: 'mid', source: 'central', paths: ['skechers/men', 'skechers/women'] },
   { id: 'anello', name: 'ANELLO', tier: 'mid', source: 'central', paths: ['anello'] },
+  { id: 'charles-keith', name: 'CHARLES & KEITH', tier: 'mid', source: 'charleskeith', slow: true },
   // Sportswear
   { id: 'nike', name: 'NIKE', tier: 'mid', source: 'central', paths: ['nike/men', 'nike/women', 'nike/fashion-accessories'] },
   { id: 'adidas', name: 'ADIDAS', tier: 'mid', source: 'central', paths: ['adidas/men', 'adidas/women', 'adidas/fashion-accessories'] },

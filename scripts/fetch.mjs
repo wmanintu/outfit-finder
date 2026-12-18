@@ -5,13 +5,17 @@
 //
 //   npm run fetch               all brands
 //   npm run fetch -- muji nike  only these brands (by id)
+//
+// Brands marked `slow` (see src/brands.mjs) are read only when named; a plain
+// `npm run fetch` keeps their last saved file.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { BRANDS } from '../src/brands.mjs';
 import { mapLimit } from '../src/http.mjs';
 import { fetchUniqlo } from '../src/sources/uniqlo.mjs';
 import { fetchCentral } from '../src/sources/central.mjs';
+import { fetchCharlesKeith } from '../src/sources/charleskeith.mjs';
 
-const SOURCES = { uniqlo: fetchUniqlo, central: fetchCentral };
+const SOURCES = { uniqlo: fetchUniqlo, central: fetchCentral, charleskeith: fetchCharlesKeith };
 // If a brand returns fewer items than this, something is broken on our side
 // (a site change, a block), so the brand counts as failed.
 const MIN_ITEMS = 5;
@@ -21,7 +25,7 @@ const PER_SITE = 2;
 
 const RAW = new URL('../data/raw/', import.meta.url);
 const only = process.argv.slice(2);
-const brands = only.length ? BRANDS.filter((b) => only.includes(b.id)) : BRANDS;
+const brands = only.length ? BRANDS.filter((b) => only.includes(b.id)) : BRANDS.filter((b) => !b.slow);
 if (!brands.length) {
   console.error(`No brand matches ${only.join(', ')}. Ids: ${BRANDS.map((b) => b.id).join(', ')}`);
   process.exit(1);

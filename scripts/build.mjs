@@ -7,6 +7,7 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { STRINGS, t } from '../site/i18n.js';
 import { cardHTML, esc } from '../site/render.js';
+import { CHECKED, SOURCE_NOTES } from '../src/source-notes.mjs';
 
 const SITE_URL = (process.env.SITE_URL || 'https://wmanintu.github.io/outfit-finder/').replace(/\/?$/, '/');
 // Cloudflare Web Analytics site for wmanintu.github.io. The token is public
@@ -26,6 +27,8 @@ const data = JSON.parse(await readFile(new URL('data/items.json', site), 'utf8')
 const PAGES = {
   home: { en: '', th: 'th/' },
   about: { en: 'about/', th: 'th/about/' },
+  sources: { en: 'sources/', th: 'th/sources/' },
+  schedule: { en: 'schedule/', th: 'th/schedule/' },
   settings: { en: 'settings/', th: 'th/settings/' },
 };
 const rootOf = (path) => '../'.repeat(path.split('/').filter(Boolean).length);
@@ -113,6 +116,8 @@ function footer(lang, page) {
       <div class="wrap">
         <p>${esc(t(lang, 'footNote'))}</p>
         <p class="foot-links"><a class="about-link" href="${root}${PAGES.about[lang]}">${esc(t(lang, 'aboutLink'))} →</a>
+          <a class="about-link" href="${root}${PAGES.sources[lang]}">${esc(t(lang, 'sourcesLink'))} →</a>
+          <a class="about-link" href="${root}${PAGES.schedule[lang]}">${esc(t(lang, 'schedLink'))} →</a>
           <a class="about-link" href="${root}${PAGES.settings[lang]}">${esc(t(lang, 'prefsTitle'))} →</a></p>
         <h2>${esc(t(lang, 'feedbackTitle'))}</h2>
         <p>${esc(t(lang, 'feedback'))} <a href="mailto:${esc(CONTACT_EMAIL)}?subject=Outfit%20Finder">${esc(CONTACT_EMAIL)}</a></p>
@@ -264,6 +269,74 @@ ${footer(lang, 'about')}
 `;
 }
 
+function sourcesPage(lang) {
+  const S = STRINGS[lang];
+  const root = rootOf(PAGES.sources[lang]);
+  const jsonLd = { '@context': 'https://schema.org', '@type': 'WebPage', name: S.sourcesTitle, url: `${SITE_URL}${PAGES.sources[lang]}`, inLanguage: lang, description: S.sourcesDescription, dateModified: CHECKED };
+  const date = new Date(CHECKED).toLocaleDateString(lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const table = (listed) => `
+      <div class="table-scroll"><table class="sources">
+        <thead><tr><th scope="col">${esc(S.sourcesCols.brand)}</th><th scope="col">${esc(S.sourcesCols.status)}</th><th scope="col">${esc(S.sourcesCols.why)}</th></tr></thead>
+        <tbody>${SOURCE_NOTES.filter((n) => n.listed === listed)
+          .map((n) => `
+          <tr><th scope="row">${esc(n.brand)}${n.site ? `<span class="site">${esc(n.site)}</span>` : ''}</th>
+            <td><span class="status status-${n.status}">${esc(S.sourcesStatus[n.status])}</span></td>
+            <td>${esc(n[lang])}</td></tr>`)
+          .join('')}
+        </tbody>
+      </table></div>`;
+  return `${head(lang, 'sources', { title: `${S.sourcesTitle} · Outfit Finder`, description: S.sourcesDescription, jsonLd })}
+  <body data-lang="${lang}">${header(lang, 'sources')}
+    <main class="wrap prose prose-wide">
+      <h1>${esc(S.sourcesTitle)}</h1>
+      ${S.sourcesIntro}
+      <h2>${esc(S.sourcesListed)}</h2>${table(true)}
+      <h2>${esc(S.sourcesNotListed)}</h2>${table(false)}
+      <p class="note">${esc(t(lang, 'sourcesChecked', { date }))}</p>
+      <p><a href="${root}${PAGES.home[lang]}">${esc(S.back)}</a></p>
+    </main>
+${footer(lang, 'sources')}
+  </body>
+</html>
+`;
+}
+
+function schedulePage(lang) {
+  const S = STRINGS[lang];
+  const root = rootOf(PAGES.schedule[lang]);
+  const jsonLd = { '@context': 'https://schema.org', '@type': 'WebPage', name: S.schedTitle, url: `${SITE_URL}${PAGES.schedule[lang]}`, inLanguage: lang, description: S.schedDescription };
+  return `${head(lang, 'schedule', { title: `${S.schedTitle} · Outfit Finder`, description: S.schedDescription, jsonLd })}
+  <body data-lang="${lang}">${header(lang, 'schedule')}
+    <main class="wrap prose prose-wide">
+      <h1>${esc(S.schedTitle)}</h1>
+      <p class="lede">${esc(S.schedLede)}</p>
+      <dl class="sched-now">
+        <div><dt>${esc(S.schedLast)}</dt><dd id="sched-last">…</dd></div>
+        <div><dt>${esc(S.schedNext)}</dt><dd id="sched-next">…</dd><dd class="note">${esc(S.schedNextNote)}</dd></div>
+      </dl>
+      <h2>${esc(S.schedWeekTitle)}</h2>
+      <div class="table-scroll"><table class="sources sched">
+        <thead><tr><th scope="col">${esc(S.schedCols.when)}</th><th scope="col">${esc(S.schedCols.what)}</th><th scope="col">${esc(S.schedCols.takes)}</th></tr></thead>
+        <tbody>${S.schedRows.map(([when, what, takes]) => `
+          <tr><th scope="row">${esc(when)}</th><td>${what}</td><td class="takes">${esc(takes)}</td></tr>`).join('')}
+        </tbody>
+      </table></div>
+      <h2>${esc(S.schedOtherTitle)}</h2>
+      ${S.schedOther}
+      <h2>${esc(S.schedWhyTitle)}</h2>
+      ${S.schedWhy}
+      <h2>${esc(S.schedFailTitle)}</h2>
+      ${S.schedFail}
+      <p><a href="${root}${PAGES.sources[lang]}">${esc(S.sourcesLink)} →</a></p>
+      <p><a href="${root}${PAGES.home[lang]}">${esc(S.back)}</a></p>
+    </main>
+${footer(lang, 'schedule')}
+    <script type="module" src="${root}schedule.js"></script>
+  </body>
+</html>
+`;
+}
+
 function settingsPage(lang) {
   const S = STRINGS[lang];
   const root = rootOf(PAGES.settings[lang]);
@@ -344,11 +417,11 @@ ${urls.join('\n')}
 
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
-for (const f of ['app.js', 'common.js', 'i18n.js', 'prefs.js', 'render.js', 'settings.js', 'style.css']) await cp(new URL(f, site), new URL(f, dist));
+for (const f of ['app.js', 'common.js', 'i18n.js', 'prefs.js', 'render.js', 'schedule.js', 'settings.js', 'style.css']) await cp(new URL(f, site), new URL(f, dist));
 await cp(new URL('data/', site), new URL('data/', dist), { recursive: true });
 
 for (const lang of Object.keys(STRINGS)) {
-  for (const [page, render] of Object.entries({ home: homePage, about: aboutPage, settings: settingsPage })) {
+  for (const [page, render] of Object.entries({ home: homePage, about: aboutPage, sources: sourcesPage, schedule: schedulePage, settings: settingsPage })) {
     const dir = new URL(PAGES[page][lang], dist);
     await mkdir(dir, { recursive: true });
     await writeFile(new URL('index.html', dir), render(lang));
