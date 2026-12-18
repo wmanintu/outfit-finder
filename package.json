@@ -1,0 +1,15 @@
+{
+  "name": "outfit-finder",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Clothes, shoes, bags and wallets you can buy right now in Thailand, in English and Thai.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "update": "node scripts/update.mjs",
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs"
+  }
+}

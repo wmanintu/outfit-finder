@@ -1,0 +1,57 @@
+name: Refresh products and publish
+
+# Every 6 hours (Bangkok time 01:00, 07:00, 13:00, 19:00), on every push to
+# main, and on demand from the Actions tab. Each run rebuilds the product list
+# from scratch, so sold-out and discontinued items drop off. If any brand
+# fails, nothing is published and the previous list stays live.
+on:
+  schedule:
+    - cron: '0 0,6,12,18 * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Collect in-stock products
+        run: npm run update
+
+      # SITE_URL and CF_BEACON_TOKEN are optional repository variables
+      # (Settings > Secrets and variables > Actions > Variables).
+      - name: Build English and Thai pages
+        run: npm run build
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          CF_BEACON_TOKEN: ${{ vars.CF_BEACON_TOKEN || '97fcbd0458d5444b9854a86fdcc0a348' }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

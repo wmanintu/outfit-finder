@@ -1,0 +1,238 @@
+// Builds the website into dist/: an English and a Thai version of the list
+// and of the About page, with the first items pre-rendered so search engines
+// (and slow phones) see products without running JavaScript.
+//
+//   SITE_URL         public address, for canonical links and the sitemap
+//   CF_BEACON_TOKEN  Cloudflare Web Analytics token; no analytics without it
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { STRINGS, t } from '../site/i18n.js';
+import { cardHTML, esc } from '../site/render.js';
+
+const SITE_URL = (process.env.SITE_URL || 'https://wmanintu.github.io/outfit-finder/').replace(/\/?$/, '/');
+// Cloudflare Web Analytics site for wmanintu.github.io. The token is public
+// (it is in every page). Only the published build (GitHub Actions) counts
+// visits, so local testing does not.
+const DEFAULT_BEACON = '97fcbd0458d5444b9854a86fdcc0a348';
+const BEACON = (process.env.CF_BEACON_TOKEN ?? (process.env.GITHUB_ACTIONS ? DEFAULT_BEACON : '')).trim();
+const PRERENDER = 60;
+
+const site = new URL('../site/', import.meta.url);
+const dist = new URL('../dist/', import.meta.url);
+const data = JSON.parse(await readFile(new URL('data/items.json', site), 'utf8'));
+
+// page key -> path per language
+const PAGES = {
+  home: { en: '', th: 'th/' },
+  about: { en: 'about/', th: 'th/about/' },
+};
+const rootOf = (path) => '../'.repeat(path.split('/').filter(Boolean).length);
+
+const FAVICON =
+  "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231f2a24'/><path d='M9 11l4-3h6l4 3-2 4-2-1v10h-8V14l-2 1z' fill='%23f4efe6'/></svg>";
+
+function head(lang, page, { title, description, jsonLd }) {
+  const path = PAGES[page][lang];
+  const root = rootOf(path);
+  const alt = Object.entries(PAGES[page])
+    .map(([l, p]) => `<link rel="alternate" hreflang="${l}" href="${SITE_URL}${p}" />`)
+    .join('\n    ');
+  return `<!doctype html>
+<html lang="${lang}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${esc(title)}</title>
+    <meta name="description" content="${esc(description)}" />
+    <link rel="canonical" href="${SITE_URL}${path}" />
+    ${alt}
+    <link rel="alternate" hreflang="x-default" href="${SITE_URL}${PAGES[page].en}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Outfit Finder" />
+    <meta property="og:title" content="${esc(title)}" />
+    <meta property="og:description" content="${esc(description)}" />
+    <meta property="og:url" content="${SITE_URL}${path}" />
+    <meta property="og:locale" content="${lang === 'th' ? 'th_TH' : 'en_US'}" />
+    <meta property="og:locale:alternate" content="${lang === 'th' ? 'en_US' : 'th_TH'}" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="theme-color" content="#1f2a24" />
+    <link rel="icon" href="${FAVICON}" />
+    <link rel="stylesheet" href="${root}style.css" />
+    <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>
+    <script type="module" src="${root}common.js"></script>
+    ${BEACON ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: BEACON })}'></script>` : ''}
+  </head>`;
+}
+
+function header(lang, page, { withGender = false } = {}) {
+  const root = rootOf(PAGES[page][lang]);
+  const other = lang === 'en' ? 'th' : 'en';
+  const home = `${root}${PAGES.home[lang]}`;
+  return `
+    <header class="top">
+      <div class="wrap">
+        <div class="brandline">
+          <${withGender ? 'h1' : 'p'} class="site-title"><a href="${home || './'}">${esc(t(lang, 'siteName'))}</a></${withGender ? 'h1' : 'p'}>
+          <p class="tagline">${esc(t(lang, 'tagline'))}</p>
+        </div>
+        <div class="side">
+          <a class="lang" id="lang-switch" data-lang="${other}" hreflang="${other}" lang="${other}"
+             href="${root}${PAGES[page][other]}">${esc(t(lang, 'otherLang'))}</a>
+          ${withGender ? `<div class="seg" id="gender" role="group" aria-label="${esc(t(lang, 'shoppingFor'))}"></div>
+          <p class="status" id="status">${esc(t(lang, 'loading'))}</p>` : ''}
+        </div>
+      </div>
+    </header>`;
+}
+
+function footer(lang, page) {
+  const root = rootOf(PAGES[page][lang]);
+  return `
+    <footer class="foot">
+      <div class="wrap">
+        <p>${esc(t(lang, 'footNote'))}</p>
+        <p><a class="about-link" href="${root}${PAGES.about[lang]}">${esc(t(lang, 'aboutLink'))} →</a></p>
+        <h2>${esc(t(lang, 'creditsTitle'))}</h2>
+        <ul class="credits">${t(lang, 'credits').map((c) => `<li>${c}</li>`).join('')}</ul>
+        ${BEACON ? `<p class="small">${esc(t(lang, 'analyticsNote'))}</p>` : ''}
+      </div>
+    </footer>`;
+}
+
+function homePage(lang) {
+  const items = data.items.slice(0, PRERENDER);
+  const S = STRINGS[lang];
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'Outfit Finder',
+      url: `${SITE_URL}${PAGES.home[lang]}`,
+      inLanguage: lang,
+      description: S.description,
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: S.title,
+      numberOfItems: data.items.length,
+      itemListElement: items.map((i, n) => ({
+        '@type': 'ListItem',
+        position: n + 1,
+        name: `${i.brand} ${lang === 'th' ? i.nameTh || i.name : i.name}`,
+        url: lang === 'th' ? i.urlTh || i.url : i.url,
+      })),
+    },
+  ];
+  const opt = (v, label) => `<option value="${v}">${esc(label)}</option>`;
+  return `${head(lang, 'home', { title: S.title, description: S.description, jsonLd })}
+  <body data-lang="${lang}">${header(lang, 'home', { withGender: true })}
+
+    <nav class="groups wrap" id="groups" aria-label="${esc(S.outfitNav)}"></nav>
+    <nav class="pieces wrap" id="pieces" aria-label="${esc(S.pieceNav)}" hidden></nav>
+
+    <section class="filters wrap" aria-label="${esc(S.filters)}">
+      <label class="search">
+        <span class="sr">${esc(S.search)}</span>
+        <input id="q" type="search" placeholder="${esc(S.searchPlaceholder)}" autocomplete="off" />
+      </label>
+      <div class="chips" id="brands" role="group" aria-label="${esc(S.brands)}"></div>
+      <button type="button" class="sizes-btn" id="sizes-open">${esc(S.setSizes)}</button>
+      <label class="check" id="only-mine-label" hidden><input type="checkbox" id="only-mine" /> ${esc(S.onlyMine)}</label>
+      <label>
+        ${esc(S.upTo)}
+        <select id="max">
+          ${opt('', S.anyPrice)}${[500, 1000, 1500, 2000, 3000].map((n) => opt(n, `฿${n.toLocaleString('en-US')}`)).join('')}
+        </select>
+      </label>
+      <label>
+        ${esc(S.sort)}
+        <select id="sort">
+          ${opt('', S.sortStore)}${opt('price-asc', S.sortAsc)}${opt('price-desc', S.sortDesc)}${opt('deal', S.sortDeal)}
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="deals" /> ${esc(S.onSale)}</label>
+    </section>
+
+    <main class="wrap">
+      <p class="count" id="count" aria-live="polite">${esc(t(lang, 'count', { n: data.items.length }))}</p>
+      <ul class="grid" id="grid">${items.map((i) => cardHTML(i, lang)).join('')}</ul>
+      <p class="empty" id="empty" hidden>${esc(S.empty)}</p>
+    </main>
+${footer(lang, 'home')}
+
+    <dialog id="sizes-dialog" aria-labelledby="sizes-title">
+      <form method="dialog">
+        <h2 id="sizes-title">${esc(S.sizesTitle)}</h2>
+        <p class="hint">${esc(S.sizesHint)}</p>
+        <table id="sizes-table"></table>
+        <div class="actions">
+          <button type="button" id="sizes-clear" class="link">${esc(S.clearAll)}</button>
+          <button value="close" class="primary">${esc(S.done)}</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="${rootOf(PAGES.home[lang])}app.js"></script>
+  </body>
+</html>
+`;
+}
+
+function aboutPage(lang) {
+  const S = STRINGS[lang];
+  const root = rootOf(PAGES.about[lang]);
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: S.aboutTitle,
+    url: `${SITE_URL}${PAGES.about[lang]}`,
+    inLanguage: lang,
+    description: S.aboutDescription,
+  };
+  return `${head(lang, 'about', { title: `${S.aboutTitle} · Outfit Finder`, description: S.aboutDescription, jsonLd })}
+  <body data-lang="${lang}">${header(lang, 'about')}
+    <main class="wrap prose">
+      ${S.about}
+      <p><a href="${root}${PAGES.home[lang]}">${esc(S.back)}</a></p>
+    </main>
+${footer(lang, 'about')}
+  </body>
+</html>
+`;
+}
+
+function sitemap() {
+  const urls = Object.values(PAGES).flatMap((paths) =>
+    Object.values(paths).map(
+      (p) => `  <url>
+    <loc>${SITE_URL}${p}</loc>
+    <lastmod>${data.updatedAt.slice(0, 10)}</lastmod>
+${Object.entries(paths)
+  .map(([l, q]) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${SITE_URL}${q}"/>`)
+  .join('\n')}
+  </url>`,
+    ),
+  );
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${urls.join('\n')}
+</urlset>
+`;
+}
+
+await rm(dist, { recursive: true, force: true });
+await mkdir(dist, { recursive: true });
+for (const f of ['app.js', 'common.js', 'i18n.js', 'render.js', 'style.css']) await cp(new URL(f, site), new URL(f, dist));
+await cp(new URL('data/', site), new URL('data/', dist), { recursive: true });
+
+for (const lang of Object.keys(STRINGS)) {
+  for (const [page, render] of Object.entries({ home: homePage, about: aboutPage })) {
+    const dir = new URL(PAGES[page][lang], dist);
+    await mkdir(dir, { recursive: true });
+    await writeFile(new URL('index.html', dir), render(lang));
+  }
+}
+await writeFile(new URL('sitemap.xml', dist), sitemap());
+await writeFile(new URL('robots.txt', dist), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n`);
+
+console.log(`Built dist/ for ${SITE_URL}${BEACON ? ' with analytics' : ' (no analytics token)'}`);

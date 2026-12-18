@@ -1,0 +1,128 @@
+// Central Online (central.co.th): brand listing pages. Each page carries its
+// product data (with stock) inside the HTML, so we read it from there.
+import { get } from '../http.mjs';
+
+const SITE = 'https://www.central.co.th';
+const ASSETS = 'https://assets.central.co.th/';
+const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', '3XL', '4XL', 'F', 'FREE'];
+
+// Next.js streams page data as `self.__next_f.push([1,"..."])` strings.
+function pageData(html) {
+  let flight = '';
+  for (const m of html.matchAll(/self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g)) {
+    flight += JSON.parse(m[1]);
+  }
+  return flight;
+}
+
+// Parse the JSON value that starts at s[i].
+function jsonAt(s, i) {
+  let depth = 0;
+  let inStr = false;
+  let esc = false;
+  for (let j = i; j < s.length; j++) {
+    const c = s[j];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (c === '\\') esc = true;
+      else if (c === '"') inStr = false;
+    } else if (c === '"') inStr = true;
+    else if (c === '[' || c === '{') depth++;
+    else if (c === ']' || c === '}') {
+      depth--;
+      if (depth === 0) return JSON.parse(s.slice(i, j + 1));
+    }
+  }
+  return null;
+}
+
+function hitsOf(flight) {
+  const i = flight.indexOf('"hits":[');
+  if (i === -1) return { hits: [], pages: 0 };
+  const pages = Number(/"nbPages":(\d+)/.exec(flight)?.[1] ?? 1);
+  return { hits: jsonAt(flight, i + 7) ?? [], pages };
+}
+
+// Page data shares repeated values as "$..." references; ignore those.
+const str = (v) => (typeof v === 'string' && !v.startsWith('$') ? v : '');
+const arr = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && !x.startsWith('$')) : []);
+
+async function listPath(path) {
+  const all = [];
+  for (let page = 1; page <= 30; page++) {
+    const html = await get(`${SITE}/en/${path}${page > 1 ? `?page=${page}` : ''}`, { json: false });
+    const { hits, pages } = hitsOf(pageData(html));
+    all.push(...hits);
+    if (page >= pages || hits.length === 0) break;
+  }
+  return all;
+}
+
+export async function fetchCentral(brand) {
+  // One listing row is one size of a product; group sizes under their parent.
+  const products = new Map();
+  for (const path of brand.paths) {
+    for (const h of await listPath(path)) {
+      if (str(h.brand_name).toLowerCase() !== brand.name.toLowerCase()) continue;
+      const genders = arr(h.gender_standardize_en);
+      const cats = arr(h.categories_en);
+      const name = str(h.name_en);
+      const isWomen = genders.some((g) => /^women/i.test(g)) || (!genders.length && cats.some((c) => /^women/i.test(c)));
+      const isMen = genders.some((g) => /^men/i.test(g)) || (!genders.length && cats.some((c) => /^men/i.test(c)));
+      const gender =
+        /unisex/i.test(name) || genders.some((g) => /unisex/i.test(g)) || (isMen && isWomen)
+          ? 'unisex'
+          : isWomen
+            ? 'women'
+            : isMen
+              ? 'men'
+              : 'unisex';
+      if (cats.some((c) => /^(kids|baby|mom)/i.test(c))) continue;
+
+      const key = str(h.parent_sku) || str(h.sku);
+      if (!key) continue;
+      let p = products.get(key);
+      if (!p) {
+        p = {
+          id: `${brand.id}-${key}`,
+          brand: brand.name,
+          name,
+          nameTh: str(h.name_th) || name,
+          gender,
+          url: `${SITE}/en/${str(h.url_key)}`,
+          urlTh: `${SITE}/th/${str(h.url_key)}`,
+          image: str(h.image_url) ? ASSETS + str(h.image_url) : '',
+          price: h.final_price ?? h.price,
+          fullPrice: h.price,
+          sizes: new Set(),
+          colors: new Set(),
+          storeOnly: false,
+          category: cats.slice(1).join(' / '),
+          rating: null,
+          _inStock: false,
+        };
+        products.set(key, p);
+      }
+      const inStock = h.stock?.is_in_stock === true;
+      if (inStock) {
+        p._inStock = true;
+        p.price = Math.min(p.price, h.final_price ?? h.price);
+        if (str(h.size)) p.sizes.add(str(h.size));
+        const color = str(h.color_en).split('|')[0].trim();
+        if (color) p.colors.add(color);
+      }
+    }
+  }
+
+  const rank = (s) => {
+    const i = SIZE_ORDER.indexOf(s.toUpperCase());
+    return i === -1 ? 99 : i;
+  };
+  return [...products.values()]
+    .filter((p) => p._inStock && p.name && p.url)
+    .map(({ _inStock, ...p }) => ({
+      ...p,
+      sizes: [...p.sizes].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b, 'en', { numeric: true })),
+      colors: [...p.colors],
+    }));
+}
