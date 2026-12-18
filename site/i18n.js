@@ -12,6 +12,8 @@ export const STRINGS = {
       "Men's and women's clothes, shoes, bags and wallets from UNIQLO and MUJI that you can buy in Thailand right now, with sizes in stock. Updated every 6 hours.",
     tagline: 'Clothes you can buy in Thailand right now.',
     otherLang: 'ภาษาไทย',
+    themeDark: 'Switch to dark mode',
+    themeLight: 'Switch to light mode',
     gender: { men: 'Men', women: 'Women', all: 'All' },
     shoppingFor: 'Shopping for',
     groups: {
@@ -136,6 +138,8 @@ export const STRINGS = {
       'เสื้อผ้า รองเท้า กระเป๋า และกระเป๋าสตางค์ ผู้ชายและผู้หญิง จาก UNIQLO และ MUJI ที่ซื้อได้จริงในไทยตอนนี้ พร้อมไซซ์ที่มีสต็อก อัปเดตทุก 6 ชั่วโมง',
     tagline: 'เสื้อผ้าที่ซื้อได้จริงในไทย ตอนนี้',
     otherLang: 'English',
+    themeDark: 'เปลี่ยนเป็นโหมดมืด',
+    themeLight: 'เปลี่ยนเป็นโหมดสว่าง',
     gender: { men: 'ผู้ชาย', women: 'ผู้หญิง', all: 'ทั้งหมด' },
     shoppingFor: 'เลือกซื้อสำหรับ',
     groups: {

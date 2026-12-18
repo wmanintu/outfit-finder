@@ -21,6 +21,9 @@ the first visit; the language link in the header switches and is remembered.
 The footer credits the data sources and tools and links to the About page
 (`/about/`, `/th/about/`) with the mission statement.
 
+**Light and dark:** the site follows the system setting; the sun/moon button
+in the header switches theme and remembers the choice in the browser.
+
 ## How "available" is decided
 
 `npm run update` asks each store for its men's and women's ranges and keeps only items

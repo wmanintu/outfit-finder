@@ -30,6 +30,17 @@ const rootOf = (path) => '../'.repeat(path.split('/').filter(Boolean).length);
 const FAVICON =
   "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231f2a24'/><path d='M9 11l4-3h6l4 3-2 4-2-1v10h-8V14l-2 1z' fill='%23f4efe6'/></svg>";
 
+// Runs before the page is drawn, so it never flashes the wrong theme: the
+// saved choice, else the system's light or dark setting.
+const THEME_BOOT =
+  "(function(){var t;try{t=localStorage.getItem('outfit-theme')}catch(e){}" +
+  "if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';" +
+  'document.documentElement.dataset.theme=t})()';
+
+const THEME_ICONS =
+  '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>' +
+  '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+
 function head(lang, page, { title, description, jsonLd }) {
   const path = PAGES[page][lang];
   const root = rootOf(path);
@@ -56,6 +67,7 @@ function head(lang, page, { title, description, jsonLd }) {
     <meta name="twitter:card" content="summary" />
     <meta name="theme-color" content="#1f2a24" />
     <link rel="icon" href="${FAVICON}" />
+    <script>${THEME_BOOT}</script>
     <link rel="stylesheet" href="${root}style.css" />
     <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>
     <script type="module" src="${root}common.js"></script>
@@ -75,8 +87,13 @@ function header(lang, page, { withGender = false } = {}) {
           <p class="tagline">${esc(t(lang, 'tagline'))}</p>
         </div>
         <div class="side">
-          <a class="lang" id="lang-switch" data-lang="${other}" hreflang="${other}" lang="${other}"
-             href="${root}${PAGES[page][other]}">${esc(t(lang, 'otherLang'))}</a>
+          <div class="top-actions">
+            <a class="lang" id="lang-switch" data-lang="${other}" hreflang="${other}" lang="${other}"
+               href="${root}${PAGES[page][other]}">${esc(t(lang, 'otherLang'))}</a>
+            <button type="button" class="theme-toggle" id="theme-toggle"
+                    data-label-dark="${esc(t(lang, 'themeDark'))}" data-label-light="${esc(t(lang, 'themeLight'))}"
+                    aria-label="${esc(t(lang, 'themeDark'))}">${THEME_ICONS}</button>
+          </div>
           ${withGender ? `<div class="seg" id="gender" role="group" aria-label="${esc(t(lang, 'shoppingFor'))}"></div>
           <p class="status" id="status">${esc(t(lang, 'loading'))}</p>` : ''}
         </div>

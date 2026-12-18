@@ -1,5 +1,5 @@
-// Runs on every page: remembers the chosen language and, on a first visit
-// from a Thai browser, opens the Thai version.
+// Runs on every page: the light/dark toggle, and the language choice (on a
+// first visit from a Thai browser it opens the Thai version).
 const KEY = 'outfit-lang';
 const pageLang = document.documentElement.lang;
 const link = document.getElementById('lang-switch');
@@ -21,4 +21,37 @@ link?.addEventListener('click', (e) => {
   // Keep the chosen outfit and piece when switching language.
   e.preventDefault();
   location.href = link.href + location.hash;
+});
+
+// Light / dark theme. The page head already applied the saved or system theme.
+const root = document.documentElement;
+const toggle = document.getElementById('theme-toggle');
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+function showTheme(theme) {
+  root.dataset.theme = theme;
+  if (themeMeta) themeMeta.content = theme === 'dark' ? '#121814' : '#1f2a24';
+  if (toggle) {
+    const label = theme === 'dark' ? toggle.dataset.labelLight : toggle.dataset.labelDark;
+    toggle.setAttribute('aria-label', label);
+    toggle.title = label;
+  }
+}
+showTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+toggle?.addEventListener('click', () => {
+  const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  try {
+    localStorage.setItem('outfit-theme', next);
+  } catch {}
+  showTheme(next);
+});
+
+// With no saved choice, follow the system setting when it changes.
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+  let saved = null;
+  try {
+    saved = localStorage.getItem('outfit-theme');
+  } catch {}
+  if (!saved) showTheme(e.matches ? 'dark' : 'light');
 });
