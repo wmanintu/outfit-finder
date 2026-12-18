@@ -9,7 +9,7 @@ export const STRINGS = {
     siteName: 'Outfit Finder',
     title: 'Outfit Finder · Clothes in stock in Thailand',
     description:
-      "Men's and women's outfits for work, weekend, sport and sleep, plus shoes, bags and wallets, from budget to premium brands (UNIQLO, MUJI, Levi's, Nike, Lacoste and more) that you can buy in Thailand right now, with sizes in stock. Updated every 6 hours.",
+      "Men's and women's clothes in stock in Thailand for work, weekends, formal events, sport, the beach, the rainy season, cold-weather trips, funerals and sleep, plus shoes, bags and wallets, from budget to premium brands (UNIQLO, MUJI, Levi's, Nike, Lacoste and more) that you can buy in Thailand right now, with sizes in stock. Updated every 6 hours.",
     tagline: 'Clothes you can buy in Thailand right now.',
     otherLang: 'ภาษาไทย',
     themeDark: 'Switch to dark mode',
@@ -18,16 +18,26 @@ export const STRINGS = {
     shoppingFor: 'Shopping for',
     groups: {
       all: 'Everything',
+      allOutfits: 'All clothes',
+      allAccessories: 'All accessories',
       work: 'Work',
       weekend: 'Weekend',
+      formal: 'Formal & events',
       sport: 'Sport',
+      beach: 'Beach & resort',
+      rainy: 'Rainy season',
+      travel: 'Cold-weather trips',
+      funeral: 'Funerals',
       sleepwear: 'Sleep & lounge',
       shoes: 'Shoes',
       bags: 'Bags',
       wallets: 'Wallets',
       belts: 'Belts',
     },
-    accessoriesLabel: 'Accessories',
+    sections: { outfits: 'Clothes', accessories: 'Accessories' },
+    sectionNav: 'Clothes or accessories',
+    scrollLeft: 'Scroll left',
+    scrollRight: 'Scroll right',
     sportNav: 'Sport',
     sports: {
       '': 'All sports',
@@ -43,9 +53,11 @@ export const STRINGS = {
       outdoor: 'Hiking & outdoor',
     },
     budget: 'Budget',
+    seller: 'Store',
+    sellers: { all: 'Any store', official: 'Official websites', thirdParty: 'Third-party (Central)' },
     tiers: { all: 'Any budget', budget: '฿ Budget', mid: '฿฿ Mid-range', premium: '฿฿฿ Premium' },
     pieces: {
-      '': 'All pieces',
+      '': 'All types',
       Wallets: 'Wallets',
       Sneakers: 'Sneakers',
       Shoes: 'Shoes',
@@ -71,8 +83,8 @@ export const STRINGS = {
       Tops: 'Tops',
       Other: 'Other',
     },
-    outfitNav: 'Outfit',
-    pieceNav: 'Piece',
+    outfitNav: 'Occasion',
+    pieceNav: 'Type',
     filters: 'Filters',
     search: 'Search',
     searchPlaceholder: 'Search: oxford, linen, black…',
@@ -87,7 +99,7 @@ export const STRINGS = {
     upTo: 'Up to',
     anyPrice: 'Any price',
     sort: 'Sort',
-    sortStore: 'Store order',
+    sortStore: "Store's order",
     sortAsc: 'Price: low to high',
     sortDesc: 'Price: high to low',
     sortDeal: 'Biggest discount',
@@ -95,7 +107,7 @@ export const STRINGS = {
     count: '{n} items available',
     count1: '1 item available',
     showMore: 'Show more ({n} left)',
-    empty: 'Nothing matches. Try another size, price or brand.',
+    empty: 'Nothing matches. Try another occasion, size, price or brand.',
     loading: 'Loading…',
     loadError: 'Could not load the product list. Try again later.',
     status: '{n} items in stock · checked {ago}',
@@ -108,6 +120,13 @@ export const STRINGS = {
     storeOnly: 'In stores only',
     unisex: 'Unisex',
     colours: '{n} colours',
+    sold: {
+      siteHint: "Verified: from {brand}'s official Thai website ({store}).",
+      via: 'via {store}',
+      viaHint: "From {store}, a third-party marketplace. Seller shown there: {seller}. Not {brand}'s official website.",
+      viaHintNoSeller: "From {store}, a third-party marketplace. Not {brand}'s official website.",
+    },
+    brandsSource: "The check marks brands read from their own official website. The others come from Central Online, a third-party marketplace.",
     sizesInStock: 'Sizes in stock',
     sizesTitle: 'My sizes',
     sizesHint:
@@ -120,9 +139,26 @@ export const STRINGS = {
     footNote:
       "A read-only list: no accounts, cart or payments. Prices and stock come from each brand's Thai online store and are checked every 6 hours; anything sold out drops off at the next check. Not affiliated with any brand.",
     aboutLink: 'About & mission',
+    prefsTitle: 'Preferences',
+    prefsEdit: 'Edit defaults',
+    prefsLede: 'Set the filters the list opens with, your sizes and how the site looks. Saved in this browser only.',
+    prefsDefaultsTitle: 'Default filters',
+    prefsDefaultsHint:
+      'The list opens with these on every visit. Filters you change on the list last until you close the tab; "Reset filters" brings these back.',
+    appearance: 'Appearance',
+    theme: 'Theme',
+    themes: { system: 'Same as device', light: 'Light', dark: 'Dark' },
+    language: 'Language',
+    prefsDone: '← Back to the list',
+    prefsReset: 'Reset all preferences',
+    prefsResetConfirm: 'Reset your default filters and sizes?',
+    prefsSaved: 'Saved',
+    resetFilters: 'Reset filters',
+    feedback: 'Wrong category, a missing brand or an idea? Tell me:',
+    feedbackTitle: 'Feedback',
     creditsTitle: 'Credits',
     credits: [
-      'Product data: <a href="https://www.uniqlo.com/th/en/">UNIQLO Thailand</a>, and every other brand from <a href="https://www.central.co.th/en/">Central Online</a>.',
+      'Product data: <a href="https://www.uniqlo.com/th/en/">UNIQLO Thailand</a> (the brand\'s own website), and every other brand from <a href="https://www.central.co.th/en/">Central Online</a>, a third-party marketplace. Items from a brand\'s official website carry a check mark.',
       'Built with <a href="https://nodejs.org">Node.js</a>, hosted on <a href="https://pages.github.com">GitHub Pages</a> and refreshed by <a href="https://github.com/features/actions">GitHub Actions</a>.',
       'Made with <a href="https://claude.com/claude-code">Claude Code</a>.',
     ],
@@ -149,10 +185,26 @@ export const STRINGS = {
 
       <h2>How it works</h2>
       <p>Every 6 hours the list is rebuilt from scratch from each brand's Thai online store: UNIQLO's own store,
-      and Central Online for all other brands (MUJI, Levi's, Nike, Lacoste and more). Only items that can be bought,
+      and Central Online for all other brands (MUJI, Levi's, Nike, Lacoste and more). Central Online is Central Group's
+      marketplace. It shows a seller's name for each product, but does not confirm whether that seller is the brand
+      itself, so we don't either. Only items read from a brand's own official website get the check mark next to the brand
+      name (today: UNIQLO); everything else says <em>via Central Online</em> (hover to see the seller named there). Levi's and Skechers also have their own Thai
+      websites, but those refuse automated readers, so they are read from Central Online. Only items that can be bought,
       in at least one size, are kept. Items that UNIQLO sells only in its shops are marked <em>In stores only</em>.</p>
       <p>Central Online shows 20 products per category page, so for those brands we read every category
       (polos, chinos, running shoes…) and take the first 20 of each. Large categories are only partly covered.</p>
+
+      <h2>Occasions</h2>
+      <p>Each item is sorted by the store's own category and its name. A piece can fit more than one occasion:
+      a linen shirt works at the beach and at the weekend.</p>
+      <ul>
+        <li><strong>Formal & events</strong>: suits, blazers, dress shirts and dressy pieces for weddings, ceremonies and dinners.</li>
+        <li><strong>Beach & resort</strong>: linen, resort shirts, swimwear.</li>
+        <li><strong>Rainy season</strong>: water-repellent jackets, light parkas and quick-dry trousers.</li>
+        <li><strong>Cold-weather trips</strong>: down jackets, coats, fleece, wool and HEATTECH for trips abroad.</li>
+        <li><strong>Funerals</strong>: plain black shirts, trousers, skirts, dresses and blazers.</li>
+      </ul>
+      <p>The sorting is automatic and sometimes wrong. If you spot a mistake, please tell us (see Feedback below).</p>
 
       <h2>Budget</h2>
       <p>Brands are grouped by their usual price in Thailand: <strong>฿ Budget</strong> (most clothes under about ฿1,000),
@@ -167,7 +219,7 @@ export const STRINGS = {
     siteName: 'Outfit Finder',
     title: 'Outfit Finder · เสื้อผ้าที่มีของจริงในไทย',
     description:
-      'ชุดใส่ทำงาน วันหยุด กีฬา และชุดนอน ผู้ชายและผู้หญิง พร้อมรองเท้า กระเป๋า และกระเป๋าสตางค์ จากแบรนด์ราคาประหยัดถึงพรีเมียม (UNIQLO, MUJI, Levi\'s, Nike, Lacoste และอื่น ๆ) ที่ซื้อได้จริงในไทยตอนนี้ พร้อมไซซ์ที่มีสต็อก อัปเดตทุก 6 ชั่วโมง',
+      'เสื้อผ้าผู้ชายและผู้หญิงที่มีของในไทย สำหรับใส่ทำงาน วันหยุด ออกงาน เล่นกีฬา ไปทะเล หน้าฝน เที่ยวเมืองหนาว ไปงานศพ และชุดนอน พร้อมรองเท้า กระเป๋า และกระเป๋าสตางค์ จากแบรนด์ราคาประหยัดถึงพรีเมียม (UNIQLO, MUJI, Levi\'s, Nike, Lacoste และอื่น ๆ) ที่ซื้อได้จริงในไทยตอนนี้ พร้อมไซซ์ที่มีสต็อก อัปเดตทุก 6 ชั่วโมง',
     tagline: 'เสื้อผ้าที่ซื้อได้จริงในไทย ตอนนี้',
     otherLang: 'English',
     themeDark: 'เปลี่ยนเป็นโหมดมืด',
@@ -176,16 +228,26 @@ export const STRINGS = {
     shoppingFor: 'เลือกซื้อสำหรับ',
     groups: {
       all: 'ทั้งหมด',
+      allOutfits: 'เสื้อผ้าทั้งหมด',
+      allAccessories: 'แอคเซสซอรี่ทั้งหมด',
       work: 'ใส่ทำงาน',
       weekend: 'วันหยุด',
+      formal: 'ออกงานและพิธีการ',
       sport: 'กีฬา',
-      sleepwear: 'ชุดนอนและชุดอยู่บ้าน',
+      beach: 'ทะเลและรีสอร์ต',
+      rainy: 'หน้าฝน',
+      travel: 'เที่ยวเมืองหนาว',
+      funeral: 'ไปงานศพ',
+      sleepwear: 'ชุดนอนและอยู่บ้าน',
       shoes: 'รองเท้า',
       bags: 'กระเป๋า',
       wallets: 'กระเป๋าสตางค์',
       belts: 'เข็มขัด',
     },
-    accessoriesLabel: 'เครื่องประดับ',
+    sections: { outfits: 'เสื้อผ้า', accessories: 'แอคเซสซอรี่' },
+    sectionNav: 'เสื้อผ้าหรือแอคเซสซอรี่',
+    scrollLeft: 'เลื่อนไปทางซ้าย',
+    scrollRight: 'เลื่อนไปทางขวา',
     sportNav: 'กีฬา',
     sports: {
       '': 'ทุกกีฬา',
@@ -201,6 +263,8 @@ export const STRINGS = {
       outdoor: 'เดินป่าและกลางแจ้ง',
     },
     budget: 'งบประมาณ',
+    seller: 'ร้าน',
+    sellers: { all: 'ทุกร้าน', official: 'เว็บไซต์ทางการ', thirdParty: 'บุคคลที่สาม (Central)' },
     tiers: { all: 'ทุกงบ', budget: '฿ ประหยัด', mid: '฿฿ ระดับกลาง', premium: '฿฿฿ พรีเมียม' },
     pieces: {
       '': 'ทุกประเภท',
@@ -212,7 +276,7 @@ export const STRINGS = {
       Totes: 'กระเป๋าโท้ท',
       'Other bags': 'กระเป๋าอื่น ๆ',
       Swimwear: 'ชุดว่ายน้ำ',
-      Pyjamas: 'ชุดนอนและชุดอยู่บ้าน',
+      Pyjamas: 'ชุดนอน',
       Belts: 'เข็มขัด',
       'Jackets & coats': 'แจ็กเก็ตและโค้ต',
       Dresses: 'เดรส',
@@ -229,8 +293,8 @@ export const STRINGS = {
       Tops: 'เสื้อ',
       Other: 'อื่น ๆ',
     },
-    outfitNav: 'ประเภทชุด',
-    pieceNav: 'ชิ้น',
+    outfitNav: 'โอกาส',
+    pieceNav: 'ประเภท',
     filters: 'ตัวกรอง',
     search: 'ค้นหา',
     searchPlaceholder: 'ค้นหา: เชิ้ต, ลินิน, สีดำ…',
@@ -244,8 +308,8 @@ export const STRINGS = {
     onlyMine: 'เฉพาะไซซ์ของฉัน',
     upTo: 'ราคาไม่เกิน',
     anyPrice: 'ทุกราคา',
-    sort: 'เรียง',
-    sortStore: 'ตามร้าน',
+    sort: 'เรียงตาม',
+    sortStore: 'ลำดับของร้าน',
     sortAsc: 'ราคาต่ำไปสูง',
     sortDesc: 'ราคาสูงไปต่ำ',
     sortDeal: 'ลดมากที่สุด',
@@ -253,7 +317,7 @@ export const STRINGS = {
     count: 'มีสินค้า {n} รายการ',
     count1: 'มีสินค้า 1 รายการ',
     showMore: 'ดูเพิ่ม (เหลืออีก {n})',
-    empty: 'ไม่พบสินค้า ลองเปลี่ยนไซซ์ ราคา หรือแบรนด์',
+    empty: 'ไม่พบสินค้า ลองเปลี่ยนโอกาส ไซซ์ ราคา หรือแบรนด์',
     loading: 'กำลังโหลด…',
     loadError: 'โหลดรายการสินค้าไม่ได้ ลองใหม่อีกครั้งภายหลัง',
     status: 'มีสต็อก {n} รายการ · ตรวจล่าสุด {ago}',
@@ -266,6 +330,13 @@ export const STRINGS = {
     storeOnly: 'เฉพาะหน้าร้าน',
     unisex: 'ยูนิเซ็กซ์',
     colours: '{n} สี',
+    sold: {
+      siteHint: 'ยืนยันแล้ว: จากเว็บไซต์ทางการในไทยของ {brand} ({store})',
+      via: 'ผ่าน {store}',
+      viaHint: 'จาก {store} มาร์เก็ตเพลสของบุคคลที่สาม ผู้ขายที่ระบุไว้: {seller} ไม่ใช่เว็บไซต์ทางการของ {brand}',
+      viaHintNoSeller: 'จาก {store} มาร์เก็ตเพลสของบุคคลที่สาม ไม่ใช่เว็บไซต์ทางการของ {brand}',
+    },
+    brandsSource: 'เครื่องหมายถูกคือแบรนด์ที่อ่านข้อมูลจากเว็บไซต์ทางการของแบรนด์เอง แบรนด์อื่นมาจาก Central Online ซึ่งเป็นมาร์เก็ตเพลสของบุคคลที่สาม',
     sizesInStock: 'ไซซ์ที่มีสต็อก',
     sizesTitle: 'ไซซ์ของฉัน',
     sizesHint:
@@ -278,9 +349,26 @@ export const STRINGS = {
     footNote:
       'รายการนี้ใช้ดูอย่างเดียว ไม่มีบัญชี ตะกร้า หรือการชำระเงิน ราคาและสต็อกมาจากร้านออนไลน์ในไทยของแต่ละแบรนด์ ตรวจทุก 6 ชั่วโมง สินค้าที่หมดจะหายไปในการตรวจครั้งถัดไป ไม่มีส่วนเกี่ยวข้องกับแบรนด์ใด',
     aboutLink: 'เกี่ยวกับเราและพันธกิจ',
+    prefsTitle: 'การตั้งค่า',
+    prefsEdit: 'แก้ค่าเริ่มต้น',
+    prefsLede: 'ตั้งตัวกรองที่ใช้ทุกครั้งที่เปิดรายการ ไซซ์ของคุณ และหน้าตาของเว็บไซต์ บันทึกไว้ในเบราว์เซอร์นี้เท่านั้น',
+    prefsDefaultsTitle: 'ตัวกรองเริ่มต้น',
+    prefsDefaultsHint:
+      'รายการจะเปิดด้วยค่าเหล่านี้ทุกครั้ง ตัวกรองที่เปลี่ยนในหน้ารายการจะใช้จนกว่าจะปิดแท็บ กด "ล้างตัวกรอง" เพื่อกลับไปใช้ค่าเหล่านี้',
+    appearance: 'การแสดงผล',
+    theme: 'ธีม',
+    themes: { system: 'ตามอุปกรณ์', light: 'สว่าง', dark: 'มืด' },
+    language: 'ภาษา',
+    prefsDone: '← กลับไปที่รายการ',
+    prefsReset: 'ล้างการตั้งค่าทั้งหมด',
+    prefsResetConfirm: 'ล้างตัวกรองเริ่มต้นและไซซ์ของคุณใช่ไหม?',
+    prefsSaved: 'บันทึกแล้ว',
+    resetFilters: 'ล้างตัวกรอง',
+    feedback: 'หมวดหมู่ผิด อยากได้แบรนด์เพิ่ม หรือมีไอเดีย? บอกเราได้ที่',
+    feedbackTitle: 'ติชม',
     creditsTitle: 'เครดิต',
     credits: [
-      'ข้อมูลสินค้า: <a href="https://www.uniqlo.com/th/th/">UNIQLO ประเทศไทย</a> และแบรนด์อื่นทั้งหมดจาก <a href="https://www.central.co.th/th/">Central Online</a>',
+      'ข้อมูลสินค้า: <a href="https://www.uniqlo.com/th/th/">UNIQLO ประเทศไทย</a> (เว็บไซต์ของแบรนด์เอง) และแบรนด์อื่นทั้งหมดจาก <a href="https://www.central.co.th/th/">Central Online</a> มาร์เก็ตเพลสของบุคคลที่สาม สินค้าจากเว็บไซต์ทางการของแบรนด์มีเครื่องหมายถูก',
       'สร้างด้วย <a href="https://nodejs.org">Node.js</a> โฮสต์บน <a href="https://pages.github.com">GitHub Pages</a> และอัปเดตด้วย <a href="https://github.com/features/actions">GitHub Actions</a>',
       'สร้างโดยใช้ <a href="https://claude.com/claude-code">Claude Code</a>',
     ],
@@ -306,10 +394,25 @@ export const STRINGS = {
 
       <h2>ทำงานอย่างไร</h2>
       <p>ทุก 6 ชั่วโมง รายการจะสร้างใหม่ทั้งหมดจากร้านออนไลน์ในไทยของแต่ละแบรนด์ ได้แก่ร้านออนไลน์ของ UNIQLO
-      และ Central Online สำหรับแบรนด์อื่นทั้งหมด (MUJI, Levi's, Nike, Lacoste และอื่น ๆ) โดยเก็บเฉพาะสินค้าที่ซื้อได้อย่างน้อยหนึ่งไซซ์
+      และ Central Online สำหรับแบรนด์อื่นทั้งหมด (MUJI, Levi's, Nike, Lacoste และอื่น ๆ) Central Online เป็นมาร์เก็ตเพลสของ Central Group
+      ซึ่งแสดงชื่อผู้ขายของสินค้าแต่ละชิ้น แต่ไม่ได้ยืนยันว่าผู้ขายนั้นคือแบรนด์เอง เราจึงไม่ยืนยันเช่นกัน
+      เฉพาะสินค้าที่อ่านจากเว็บไซต์ทางการของแบรนด์เท่านั้นที่มีเครื่องหมายถูกหลังชื่อแบรนด์ (ตอนนี้คือ UNIQLO) สินค้าอื่นจะมีข้อความ <em>ผ่าน Central Online</em> (ชี้เพื่อดูชื่อผู้ขาย)
+      Levi's และ Skechers มีเว็บไซต์ในไทยของตัวเองด้วย แต่ไม่อนุญาตให้โปรแกรมอัตโนมัติอ่านข้อมูล จึงอ่านจาก Central Online แทน โดยเก็บเฉพาะสินค้าที่ซื้อได้อย่างน้อยหนึ่งไซซ์
       สินค้าที่ UNIQLO ขายเฉพาะที่หน้าร้านจะมีป้าย <em>เฉพาะหน้าร้าน</em></p>
       <p>Central Online แสดงสินค้าหน้าละ 20 ชิ้นต่อหมวด เราจึงอ่านทุกหมวดย่อยของแบรนด์ (โปโล ชิโน่ รองเท้าวิ่ง…)
       และเก็บ 20 ชิ้นแรกของแต่ละหมวด หมวดที่มีสินค้ามากจึงอาจแสดงไม่ครบ</p>
+
+      <h2>โอกาสการใส่</h2>
+      <p>สินค้าแต่ละชิ้นจัดกลุ่มตามหมวดหมู่ของร้านและชื่อสินค้า ชิ้นเดียวอาจเหมาะกับหลายโอกาส
+      เช่น เสื้อเชิ้ตลินินใส่ได้ทั้งไปทะเลและวันหยุด</p>
+      <ul>
+        <li><strong>ออกงานและพิธีการ</strong> สูท เบลเซอร์ เชิ้ตทางการ และชุดสุภาพ สำหรับงานแต่ง งานพิธี และงานเลี้ยง</li>
+        <li><strong>ทะเลและรีสอร์ต</strong> ผ้าลินิน เสื้อเชิ้ตรีสอร์ต ชุดว่ายน้ำ</li>
+        <li><strong>หน้าฝน</strong> แจ็กเก็ตกันน้ำ พาร์กาบาง และกางเกงแห้งเร็ว</li>
+        <li><strong>เที่ยวเมืองหนาว</strong> แจ็กเก็ตขนเป็ด โค้ต ฟลีซ ผ้าวูล และ HEATTECH สำหรับเที่ยวต่างประเทศ</li>
+        <li><strong>ไปงานศพ</strong> เสื้อเชิ้ต กางเกง กระโปรง เดรส และเบลเซอร์สีดำล้วน</li>
+      </ul>
+      <p>การจัดกลุ่มทำโดยอัตโนมัติและอาจผิดพลาดได้ หากพบข้อผิดพลาด บอกเราได้ (ดูหัวข้อติชมด้านล่าง)</p>
 
       <h2>งบประมาณ</h2>
       <p>แบรนด์ถูกจัดกลุ่มตามราคาปกติในไทย: <strong>฿ ประหยัด</strong> (เสื้อผ้าส่วนใหญ่ต่ำกว่าประมาณ ฿1,000)

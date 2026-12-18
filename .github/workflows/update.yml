@@ -31,6 +31,8 @@ jobs:
         with:
           node-version: 22
 
+      # Downloads every brand, then sorts by src/category-map.mjs. Store
+      # categories missing from the map are listed in the run summary.
       - name: Collect in-stock products
         run: npm run update
 

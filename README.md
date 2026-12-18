@@ -4,9 +4,13 @@ A read-only list of men's and women's clothes, shoes, bags and wallets that you 
 **right now** in Thailand. No accounts, no cart, no payments: each item links
 to the brand's own Thai store.
 
-Pick **Men**, **Women** or **All** (unisex items show in both), then an outfit
-(**Work**, **Weekend**, **Sport**, **Sleep & lounge**) or an accessory
-(**Shoes**, **Bags**, **Wallets**, **Belts**). Sport and Shoes split further by
+Pick **Men**, **Women** or **All** (unisex items show in both), then
+**Clothes** or **Accessories**. Clothes are sorted by occasion: **Work**,
+**Weekend**, **Formal & events**, **Sport**, **Beach & resort**, **Rainy
+season**, **Cold-weather trips**, **Funerals** (plain black) and **Sleep &
+lounge**. Accessories are **Shoes**, **Bags**, **Wallets** and **Belts**. The
+occasions on top of the everyday ones come from `occasionsOf()` in
+`src/categorize.mjs`. Sport and Shoes split further by
 sport: Running, Training & gym, Yoga, Football, Basketball, Tennis & badminton,
 Golf, Swimming, Cycling, Hiking & outdoor. Then narrow down to a piece: Shirts,
 Pants, Knitwear, Dresses and so on. You can also filter by budget, brand, price
@@ -57,12 +61,37 @@ hours old.
 H&M: its Thai web store (hm.com/th_th) is offline and H&M is not on Central
 Online, so it has no source yet.
 
+## How products are sorted
+
+Products are sorted by their **store category**, not one by one.
+`src/category-map.mjs` maps each store category (for example Central's
+"Men Clothing / Men Shirts / Men Formal Shirts") to an outfit or accessory, a
+piece and, for sport shoes, a sport. About 120 categories cover all 4,000+
+products, and each is decided once. The product name only adjusts the result:
+pyjamas go to Sleep & lounge, graphic or denim pieces leave Work, named sports
+(running, golf...) go to Sport, a clear name decides the piece ("Track Pants"
+filed under chinos are still pants), and the brand's own name is ignored
+("POLO RALPH LAUREN" is not a polo).
+
+`npm run classify` writes two reports to `data/`:
+
+- `unmapped.md`: store categories not in the map yet, with example
+  products. They are sorted by the name rules meanwhile. Add each to the map
+  once. The GitHub Actions run shows the same list in its summary.
+- `changes.md`: what moved since the last run, grouped as
+  "from → to" with examples, so a rule change is checked as a few groups
+  instead of thousands of products.
+
+Single products the rules get wrong go in `PRODUCT_FIXES` in the same file.
+
 ## Run it on your computer
 
 Needs [Node.js](https://nodejs.org) 20 or newer. No packages to install.
 
 ```bash
-npm run update   # fetch products into site/data/items.json (about 10 minutes)
+npm run update   # fetch + classify (about 4 minutes)
+npm run fetch    # download stock into data/raw/ (all brands, or: npm run fetch -- muji nike)
+npm run classify # sort data/raw/ into site/data/items.json (under a second, no network)
 npm run dev      # build into dist/ and open http://localhost:5180
 ```
 

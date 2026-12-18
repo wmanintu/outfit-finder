@@ -125,6 +125,8 @@ export async function fetchCentral(brand) {
           colors: new Set(),
           storeOnly: false,
           category: cats.slice(1).join(' / '),
+          // Who sells it on the marketplace: the brand's own shop or a retailer.
+          seller: str(h.marketplace_seller) || str(h.seller),
           rating: null,
           rank: {},
           _inStock: false,

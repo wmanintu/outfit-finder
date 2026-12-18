@@ -17,6 +17,26 @@
 
 export const TIERS = ['budget', 'mid', 'premium'];
 
+// Where the products are read from. `official`: the brand's own Thai store.
+// Otherwise a third-party retailer that resells the brand; the site says so on
+// every product, so visitors know who they would be buying from.
+// A brand's `store` (default: its `source`) is one of these.
+//
+// `official: true` means the brand's own website, checked by hand before it
+// is set here. Only items whose link is on that exact `host` get the
+// verified check on the site (scripts/classify.mjs checks every item).
+// Central Online is a marketplace: it names a seller per product but does not
+// say whether the seller is the brand itself, so nothing from it is verified.
+//
+// Levi's (levi.co.th) and Skechers (skechers.co.th) have their own Thai stores
+// too, but they refuse automated readers (HTTP 429 for scripts), so they are
+// read from Central Online.
+export const STORES = {
+  uniqlo: { name: 'uniqlo.com/th', official: true, host: 'www.uniqlo.com', url: 'https://www.uniqlo.com/th/' },
+  // A marketplace; the seller's name is kept per product, as shown there.
+  central: { name: 'Central Online', official: false, url: 'https://www.central.co.th/' },
+};
+
 export const BRANDS = [
   // Budget
   { id: 'uniqlo', name: 'UNIQLO', tier: 'budget', source: 'uniqlo' },

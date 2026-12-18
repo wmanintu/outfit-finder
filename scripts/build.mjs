@@ -15,6 +15,8 @@ const SITE_URL = (process.env.SITE_URL || 'https://wmanintu.github.io/outfit-fin
 const DEFAULT_BEACON = '97fcbd0458d5444b9854a86fdcc0a348';
 const BEACON = (process.env.CF_BEACON_TOKEN ?? (process.env.GITHUB_ACTIONS ? DEFAULT_BEACON : '')).trim();
 const PRERENDER = 60;
+// Where feedback goes (shown in the footer). Set CONTACT_EMAIL to change it.
+const CONTACT_EMAIL = process.env.CONTACT_EMAIL || 'manintu.wut@gmail.com';
 
 const site = new URL('../site/', import.meta.url);
 const dist = new URL('../dist/', import.meta.url);
@@ -24,6 +26,7 @@ const data = JSON.parse(await readFile(new URL('data/items.json', site), 'utf8')
 const PAGES = {
   home: { en: '', th: 'th/' },
   about: { en: 'about/', th: 'th/about/' },
+  settings: { en: 'settings/', th: 'th/settings/' },
 };
 const rootOf = (path) => '../'.repeat(path.split('/').filter(Boolean).length);
 
@@ -55,6 +58,7 @@ function head(lang, page, { title, description, jsonLd }) {
     <title>${esc(title)}</title>
     <meta name="description" content="${esc(description)}" />
     <link rel="canonical" href="${SITE_URL}${path}" />
+    ${page === 'settings' ? '<meta name="robots" content="noindex" />' : ''}
     ${alt}
     <link rel="alternate" hreflang="x-default" href="${SITE_URL}${PAGES[page].en}" />
     <meta property="og:type" content="website" />
@@ -90,6 +94,7 @@ function header(lang, page, { withGender = false } = {}) {
           <div class="top-actions">
             <a class="lang" id="lang-switch" data-lang="${other}" hreflang="${other}" lang="${other}"
                href="${root}${PAGES[page][other]}">${esc(t(lang, 'otherLang'))}</a>
+            <a class="icon-btn" href="${root}${PAGES.settings[lang]}" aria-label="${esc(t(lang, 'prefsTitle'))}" title="${esc(t(lang, 'prefsTitle'))}"${page === 'settings' ? ' aria-current="page"' : ''}>${GEAR}</a>
             <button type="button" class="theme-toggle" id="theme-toggle"
                     data-label-dark="${esc(t(lang, 'themeDark'))}" data-label-light="${esc(t(lang, 'themeLight'))}"
                     aria-label="${esc(t(lang, 'themeDark'))}">${THEME_ICONS}</button>
@@ -107,13 +112,37 @@ function footer(lang, page) {
     <footer class="foot">
       <div class="wrap">
         <p>${esc(t(lang, 'footNote'))}</p>
-        <p><a class="about-link" href="${root}${PAGES.about[lang]}">${esc(t(lang, 'aboutLink'))} →</a></p>
+        <p class="foot-links"><a class="about-link" href="${root}${PAGES.about[lang]}">${esc(t(lang, 'aboutLink'))} →</a>
+          <a class="about-link" href="${root}${PAGES.settings[lang]}">${esc(t(lang, 'prefsTitle'))} →</a></p>
+        <h2>${esc(t(lang, 'feedbackTitle'))}</h2>
+        <p>${esc(t(lang, 'feedback'))} <a href="mailto:${esc(CONTACT_EMAIL)}?subject=Outfit%20Finder">${esc(CONTACT_EMAIL)}</a></p>
         <h2>${esc(t(lang, 'creditsTitle'))}</h2>
         <ul class="credits">${t(lang, 'credits').map((c) => `<li>${c}</li>`).join('')}</ul>
         ${BEACON ? `<p class="small">${esc(t(lang, 'analyticsNote'))}</p>` : ''}
       </div>
     </footer>`;
 }
+
+// The filter menus, shared by the list and the Preferences page (where the
+// ids get a "pref-" prefix).
+const opt = (v, label) => `<option value="${v}">${esc(label)}</option>`;
+function menu(S, key, prefix = '') {
+  const field = (label, id, options) =>
+    `<label class="field"><span>${esc(label)}</span><select id="${prefix}${id}">${options}</select></label>`;
+  switch (key) {
+    case 'tier':
+      return field(S.budget, 'tier', opt('', S.tiers.all) + opt('budget', S.tiers.budget) + opt('mid', S.tiers.mid) + opt('premium', S.tiers.premium));
+    case 'seller':
+      return field(S.seller, 'seller', opt('', S.sellers.all) + opt('official', S.sellers.official) + opt('third-party', S.sellers.thirdParty));
+    case 'max':
+      return field(S.upTo, 'max', opt('', S.anyPrice) + [500, 1000, 1500, 2000, 3000, 5000].map((n) => opt(n, `฿${n.toLocaleString('en-US')}`)).join(''));
+    case 'sort':
+      return field(S.sort, 'sort', opt('', S.sortStore) + opt('price-asc', S.sortAsc) + opt('price-desc', S.sortDesc) + opt('deal', S.sortDeal));
+  }
+}
+
+const GEAR =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 
 function homePage(lang) {
   const items = data.items.slice(0, PRERENDER);
@@ -140,10 +169,10 @@ function homePage(lang) {
       })),
     },
   ];
-  const opt = (v, label) => `<option value="${v}">${esc(label)}</option>`;
   return `${head(lang, 'home', { title: S.title, description: S.description, jsonLd })}
   <body data-lang="${lang}">${header(lang, 'home', { withGender: true })}
 
+    <div class="wrap section-row"><div class="seg section-seg" id="section" role="group" aria-label="${esc(S.sectionNav)}"></div></div>
     <nav class="groups wrap" id="groups" aria-label="${esc(S.outfitNav)}"></nav>
     <nav class="pieces wrap" id="sports" aria-label="${esc(S.sportNav)}" hidden></nav>
     <nav class="pieces wrap" id="pieces" aria-label="${esc(S.pieceNav)}" hidden></nav>
@@ -154,33 +183,23 @@ function homePage(lang) {
         <input id="q" type="search" placeholder="${esc(S.searchPlaceholder)}" autocomplete="off" />
       </label>
       <div class="controls">
-        <label class="field">
-          <span>${esc(S.budget)}</span>
-          <select id="tier">
-            ${opt('', S.tiers.all)}${opt('budget', S.tiers.budget)}${opt('mid', S.tiers.mid)}${opt('premium', S.tiers.premium)}
-          </select>
-        </label>
+        ${menu(S, 'tier')}
         <div class="field">
           <span id="brands-caption">${esc(S.brands)}</span>
           <button type="button" class="select-btn" id="brands-open" aria-haspopup="dialog" aria-labelledby="brands-caption brands-open">${esc(S.allBrands)}</button>
         </div>
-        <label class="field">
-          <span>${esc(S.upTo)}</span>
-          <select id="max">
-            ${opt('', S.anyPrice)}${[500, 1000, 1500, 2000, 3000, 5000].map((n) => opt(n, `฿${n.toLocaleString('en-US')}`)).join('')}
-          </select>
-        </label>
-        <label class="field">
-          <span>${esc(S.sort)}</span>
-          <select id="sort">
-            ${opt('', S.sortStore)}${opt('price-asc', S.sortAsc)}${opt('price-desc', S.sortDesc)}${opt('deal', S.sortDeal)}
-          </select>
-        </label>
+        ${menu(S, 'seller')}
+        ${menu(S, 'max')}
+        ${menu(S, 'sort')}
       </div>
       <div class="toggles">
         <button type="button" class="sizes-btn" id="sizes-open">${esc(S.setSizes)}</button>
         <label class="check" id="only-mine-label" hidden><input type="checkbox" id="only-mine" /> ${esc(S.onlyMine)}</label>
         <label class="check"><input type="checkbox" id="deals" /> ${esc(S.onSale)}</label>
+        <span class="toggles-end">
+          <button type="button" class="link" id="reset-filters">${esc(S.resetFilters)}</button>
+          <a class="link" href="${rootOf(PAGES.home[lang])}${PAGES.settings[lang]}">${esc(S.prefsEdit)}</a>
+        </span>
       </div>
     </section>
 
@@ -195,6 +214,7 @@ ${footer(lang, 'home')}
       <form method="dialog">
         <h2 id="brands-title">${esc(S.brands)}</h2>
         <p class="hint">${esc(S.brandsHint)}</p>
+        <p class="hint">${esc(S.brandsSource)}</p>
         <div id="brands"></div>
         <div class="actions">
           <button type="button" id="brands-clear" class="link">${esc(S.showAllBrands)}</button>
@@ -244,8 +264,67 @@ ${footer(lang, 'about')}
 `;
 }
 
+function settingsPage(lang) {
+  const S = STRINGS[lang];
+  const root = rootOf(PAGES.settings[lang]);
+  const jsonLd = { '@context': 'https://schema.org', '@type': 'WebPage', name: S.prefsTitle, url: `${SITE_URL}${PAGES.settings[lang]}`, inLanguage: lang };
+  const radios = (name, options) =>
+    `<div class="seg" role="radiogroup">${options
+      .map(([v, label]) => `<label class="seg-opt"><input type="radio" name="${name}" value="${v}" /><span>${esc(label)}</span></label>`)
+      .join('')}</div>`;
+  return `${head(lang, 'settings', { title: `${S.prefsTitle} · Outfit Finder`, description: S.prefsLede, jsonLd })}
+  <body data-lang="${lang}">${header(lang, 'settings')}
+    <main class="wrap prefs">
+      <h1>${esc(S.prefsTitle)}</h1>
+      <p class="lede">${esc(S.prefsLede)}</p>
+
+      <section aria-labelledby="defaults-title">
+        <h2 id="defaults-title">${esc(S.prefsDefaultsTitle)}</h2>
+        <p class="hint">${esc(S.prefsDefaultsHint)}</p>
+        <div class="pref-row"><span class="pref-label">${esc(S.shoppingFor)}</span>
+          ${radios('gender', [['men', S.gender.men], ['women', S.gender.women], ['all', S.gender.all]])}</div>
+        <div class="controls">
+          ${menu(S, 'seller', 'pref-')}
+          ${menu(S, 'tier', 'pref-')}
+          ${menu(S, 'max', 'pref-')}
+          ${menu(S, 'sort', 'pref-')}
+        </div>
+        <div class="toggles">
+          <label class="check"><input type="checkbox" id="pref-onlyMine" /> ${esc(S.onlyMine)}</label>
+          <label class="check"><input type="checkbox" id="pref-deals" /> ${esc(S.onSale)}</label>
+        </div>
+      </section>
+
+      <section aria-labelledby="sizes-title">
+        <h2 id="sizes-title">${esc(S.sizesTitle)}</h2>
+        <p class="hint">${esc(S.sizesHint)}</p>
+        <table id="sizes-table" class="sizes-table"><tbody><tr><td>${esc(S.loading)}</td></tr></tbody></table>
+      </section>
+
+      <section aria-labelledby="look-title">
+        <h2 id="look-title">${esc(S.appearance)}</h2>
+        <div class="pref-row"><span class="pref-label">${esc(S.theme)}</span>
+          ${radios('theme', [['system', S.themes.system], ['light', S.themes.light], ['dark', S.themes.dark]])}</div>
+        <div class="pref-row"><span class="pref-label">${esc(S.language)}</span>
+          ${radios('lang', [['en', 'English'], ['th', 'ไทย']])}</div>
+      </section>
+
+      <p class="pref-actions">
+        <a class="primary-link" href="${root}${PAGES.home[lang]}">${esc(S.prefsDone)}</a>
+        <button type="button" class="link danger" id="prefs-reset">${esc(S.prefsReset)}</button>
+        <span class="saved" id="saved" role="status" aria-live="polite"></span>
+      </p>
+    </main>
+${footer(lang, 'settings')}
+    <script type="module" src="${root}settings.js"></script>
+  </body>
+</html>
+`;
+}
+
 function sitemap() {
-  const urls = Object.values(PAGES).flatMap((paths) =>
+  // The Preferences page has nothing for search engines.
+  const urls = Object.entries(PAGES).filter(([page]) => page !== 'settings').map(([, paths]) => paths).flatMap((paths) =>
     Object.values(paths).map(
       (p) => `  <url>
     <loc>${SITE_URL}${p}</loc>
@@ -265,11 +344,11 @@ ${urls.join('\n')}
 
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
-for (const f of ['app.js', 'common.js', 'i18n.js', 'render.js', 'style.css']) await cp(new URL(f, site), new URL(f, dist));
+for (const f of ['app.js', 'common.js', 'i18n.js', 'prefs.js', 'render.js', 'settings.js', 'style.css']) await cp(new URL(f, site), new URL(f, dist));
 await cp(new URL('data/', site), new URL('data/', dist), { recursive: true });
 
 for (const lang of Object.keys(STRINGS)) {
-  for (const [page, render] of Object.entries({ home: homePage, about: aboutPage })) {
+  for (const [page, render] of Object.entries({ home: homePage, about: aboutPage, settings: settingsPage })) {
     const dir = new URL(PAGES[page][lang], dist);
     await mkdir(dir, { recursive: true });
     await writeFile(new URL('index.html', dir), render(lang));

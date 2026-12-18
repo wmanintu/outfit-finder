@@ -5,3 +5,5 @@ site/data/
 dist/
 # Local preview config for Claude Code.
 .claude/
+# Raw store data (npm run fetch) and the category report (npm run classify).
+data/
