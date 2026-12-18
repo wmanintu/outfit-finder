@@ -4,6 +4,8 @@
 //
 //   SITE_URL         public address, for canonical links and the sitemap
 //   CF_BEACON_TOKEN  Cloudflare Web Analytics token; no analytics without it
+//   GOOGLE_SITE_VERIFICATION  the code Google Search Console gives for the
+//                    "HTML tag" check (only the content="..." value)
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { STRINGS, t } from '../site/i18n.js';
 import { cardHTML, esc } from '../site/render.js';
@@ -15,6 +17,7 @@ const SITE_URL = (process.env.SITE_URL || 'https://wmanintu.github.io/outfit-fin
 // (it is in every page). Only the published build (GitHub Actions) counts
 // visits, so local testing does not.
 const DEFAULT_BEACON = '97fcbd0458d5444b9854a86fdcc0a348';
+const GOOGLE_VERIFY = (process.env.GOOGLE_SITE_VERIFICATION ?? '').trim();
 const BEACON = (process.env.CF_BEACON_TOKEN ?? (process.env.GITHUB_ACTIONS ? DEFAULT_BEACON : '')).trim();
 const PRERENDER = 60;
 // Where feedback goes (shown in the footer). Set CONTACT_EMAIL to change it.
@@ -24,15 +27,19 @@ const site = new URL('../site/', import.meta.url);
 const dist = new URL('../dist/', import.meta.url);
 const data = JSON.parse(await readFile(new URL('data/items.json', site), 'utf8'));
 
-// page key -> path per language
+// page key -> path per language. Thai is the main language (the site is for
+// people in Thailand); English is under en/.
 const PAGES = {
-  home: { en: '', th: 'th/' },
-  about: { en: 'about/', th: 'th/about/' },
-  sources: { en: 'sources/', th: 'th/sources/' },
-  schedule: { en: 'schedule/', th: 'th/schedule/' },
-  list: { en: 'list/', th: 'th/list/' },
-  settings: { en: 'settings/', th: 'th/settings/' },
+  home: { th: '', en: 'en/' },
+  about: { th: 'about/', en: 'en/about/' },
+  sources: { th: 'sources/', en: 'en/sources/' },
+  schedule: { th: 'schedule/', en: 'en/schedule/' },
+  list: { th: 'list/', en: 'en/list/' },
+  settings: { th: 'settings/', en: 'en/settings/' },
 };
+// Until December 2026 Thai pages were under th/. Those addresses now forward
+// to the same page at its new address, so old links and bookmarks still work.
+const OLD_TH = Object.fromEntries(Object.keys(PAGES).map((page) => [page, `th/${PAGES[page].th}`]));
 const rootOf = (path) => '../'.repeat(path.split('/').filter(Boolean).length);
 
 const FAVICON =
@@ -65,9 +72,10 @@ function head(lang, page, { title, description, jsonLd }) {
     <link rel="canonical" href="${SITE_URL}${path}" />
     ${page === 'settings' || page === 'list' ? '<meta name="robots" content="noindex" />' : ''}
     ${alt}
-    <link rel="alternate" hreflang="x-default" href="${SITE_URL}${PAGES[page].en}" />
+    <link rel="alternate" hreflang="x-default" href="${SITE_URL}${PAGES[page].th}" />
+    ${GOOGLE_VERIFY && page === 'home' ? `<meta name="google-site-verification" content="${esc(GOOGLE_VERIFY)}" />` : ''}
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Outfit Finder" />
+    <meta property="og:site_name" content="Mee Mai" />
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(description)}" />
     <meta property="og:url" content="${SITE_URL}${path}" />
@@ -160,7 +168,7 @@ function homePage(lang) {
     {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      name: 'Outfit Finder',
+      name: 'Mee Mai',
       url: `${SITE_URL}${PAGES.home[lang]}`,
       inLanguage: lang,
       description: S.description,
@@ -191,7 +199,8 @@ function homePage(lang) {
         <span class="sr">${esc(S.search)}</span>
         <input id="q" type="search" placeholder="${esc(S.searchPlaceholder)}" autocomplete="off" />
       </label>
-      <div class="controls">
+      <button type="button" class="filters-btn" id="filters-toggle" aria-expanded="false" aria-controls="filter-menus filter-toggles">${esc(S.filters)}<span class="filters-n" id="filters-n" hidden></span></button>
+      <div class="controls" id="filter-menus">
         ${menu(S, 'tier')}
         <div class="field">
           <span id="brands-caption">${esc(S.brands)}</span>
@@ -201,7 +210,7 @@ function homePage(lang) {
         ${menu(S, 'max')}
         ${menu(S, 'sort')}
       </div>
-      <div class="toggles">
+      <div class="toggles" id="filter-toggles">
         <button type="button" class="sizes-btn" id="sizes-open">${esc(S.setSizes)}</button>
         <label class="check" id="only-mine-label" hidden><input type="checkbox" id="only-mine" /> ${esc(S.onlyMine)}</label>
         <label class="check"><input type="checkbox" id="deals" /> ${esc(S.onSale)}</label>
@@ -261,7 +270,7 @@ function aboutPage(lang) {
     inLanguage: lang,
     description: S.aboutDescription,
   };
-  return `${head(lang, 'about', { title: `${S.aboutTitle} · Outfit Finder`, description: S.aboutDescription, jsonLd })}
+  return `${head(lang, 'about', { title: `${S.aboutTitle} · Mee Mai`, description: S.aboutDescription, jsonLd })}
   <body data-lang="${lang}">${header(lang, 'about')}
     <main class="wrap prose">
       ${S.about}
@@ -289,7 +298,7 @@ function sourcesPage(lang) {
           .join('')}
         </tbody>
       </table></div>`;
-  return `${head(lang, 'sources', { title: `${S.sourcesTitle} · Outfit Finder`, description: S.sourcesDescription, jsonLd })}
+  return `${head(lang, 'sources', { title: `${S.sourcesTitle} · Mee Mai`, description: S.sourcesDescription, jsonLd })}
   <body data-lang="${lang}">${header(lang, 'sources')}
     <main class="wrap prose prose-wide">
       <h1>${esc(S.sourcesTitle)}</h1>
@@ -309,7 +318,7 @@ function schedulePage(lang) {
   const S = STRINGS[lang];
   const root = rootOf(PAGES.schedule[lang]);
   const jsonLd = { '@context': 'https://schema.org', '@type': 'WebPage', name: S.schedTitle, url: `${SITE_URL}${PAGES.schedule[lang]}`, inLanguage: lang, description: S.schedDescription };
-  return `${head(lang, 'schedule', { title: `${S.schedTitle} · Outfit Finder`, description: S.schedDescription, jsonLd })}
+  return `${head(lang, 'schedule', { title: `${S.schedTitle} · Mee Mai`, description: S.schedDescription, jsonLd })}
   <body data-lang="${lang}">${header(lang, 'schedule')}
     <main class="wrap prose prose-wide">
       <h1>${esc(S.schedTitle)}</h1>
@@ -345,7 +354,7 @@ function listPage(lang) {
   const S = STRINGS[lang];
   const root = rootOf(PAGES.list[lang]);
   const jsonLd = { '@context': 'https://schema.org', '@type': 'WebPage', name: S.listTitle, url: `${SITE_URL}${PAGES.list[lang]}`, inLanguage: lang };
-  return `${head(lang, 'list', { title: `${S.listTitle} · Outfit Finder`, description: S.listDescription, jsonLd })}
+  return `${head(lang, 'list', { title: `${S.listTitle} · Mee Mai`, description: S.listDescription, jsonLd })}
   <body data-lang="${lang}">${header(lang, 'list')}
     <main class="wrap shop-list">
       <h1>${esc(S.listTitle)}</h1>
@@ -381,7 +390,7 @@ function settingsPage(lang) {
     `<div class="seg" role="radiogroup">${options
       .map(([v, label]) => `<label class="seg-opt"><input type="radio" name="${name}" value="${v}" /><span>${esc(label)}</span></label>`)
       .join('')}</div>`;
-  return `${head(lang, 'settings', { title: `${S.prefsTitle} · Outfit Finder`, description: S.prefsLede, jsonLd })}
+  return `${head(lang, 'settings', { title: `${S.prefsTitle} · Mee Mai`, description: S.prefsLede, jsonLd })}
   <body data-lang="${lang}">${header(lang, 'settings')}
     <main class="wrap prefs">
       <h1>${esc(S.prefsTitle)}</h1>
@@ -432,15 +441,20 @@ ${footer(lang, 'settings')}
 }
 
 function sitemap() {
-  // The Preferences page has nothing for search engines.
-  const urls = Object.entries(PAGES).filter(([page]) => page !== 'settings' && page !== 'list').map(([, paths]) => paths).flatMap((paths) =>
+  // When each page last changed: the product list and the schedule change
+  // with every update, the Sources page when its notes were last checked.
+  // About has no date (it changes only with the site's code).
+  const LASTMOD = { home: data.updatedAt.slice(0, 10), schedule: data.updatedAt.slice(0, 10), sources: CHECKED };
+  // The shopping list and Preferences pages have nothing for search engines.
+  const urls = Object.entries(PAGES).filter(([page]) => page !== 'settings' && page !== 'list').flatMap(([page, paths]) =>
     Object.values(paths).map(
       (p) => `  <url>
-    <loc>${SITE_URL}${p}</loc>
-    <lastmod>${data.updatedAt.slice(0, 10)}</lastmod>
+    <loc>${SITE_URL}${p}</loc>${LASTMOD[page] ? `
+    <lastmod>${LASTMOD[page]}</lastmod>` : ''}
 ${Object.entries(paths)
   .map(([l, q]) => `    <xhtml:link rel="alternate" hreflang="${l}" href="${SITE_URL}${q}"/>`)
   .join('\n')}
+    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL}${paths.th}"/>
   </url>`,
     ),
   );
@@ -462,6 +476,29 @@ for (const lang of Object.keys(STRINGS)) {
     await mkdir(dir, { recursive: true });
     await writeFile(new URL('index.html', dir), render(lang));
   }
+}
+// Forwarding pages for the old Thai addresses (see OLD_TH).
+for (const [page, old] of Object.entries(OLD_TH)) {
+  const to = `${SITE_URL}${PAGES[page].th}`;
+  const rel = `${rootOf(old)}${PAGES[page].th}`; // works on any address the site is served from
+  const dir = new URL(old, dist);
+  await mkdir(dir, { recursive: true });
+  await writeFile(
+    new URL('index.html', dir),
+    `<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mee Mai</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="${to}" />
+    <meta http-equiv="refresh" content="0; url=${rel}" />
+    <script>location.replace(${JSON.stringify(rel)} + location.search + location.hash)</script>
+  </head>
+  <body><p>ย้ายไปที่ <a href="${rel}">${to}</a></p></body>
+</html>
+`,
+  );
 }
 await writeFile(new URL('sitemap.xml', dist), sitemap());
 await writeFile(new URL('robots.txt', dist), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n`);

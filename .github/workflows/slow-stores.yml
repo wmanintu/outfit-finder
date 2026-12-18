@@ -1,0 +1,51 @@
+name: Read slow stores (weekly)
+
+# Two brands' own stores are read page by page, slowly:
+# - Charles & Keith asks robots to wait 10 seconds between pages, so its
+#   ~1,500 products take about 4.5 hours.
+# - COS (th.cos.com) has no stock list, so each product page is read for its
+#   sizes, 5 seconds apart: about 45 minutes.
+# This runs once a week (Sunday 20:30 Bangkok time) and saves each result in
+# the Actions cache. When it finishes, "Refresh products and publish" runs and
+# includes them, so the weekly update lands at about 01:00 on Monday, Bangkok
+# time.
+on:
+  schedule:
+    - cron: '30 13 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: slow-stores
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false # one store refusing does not stop the other
+      matrix:
+        include:
+          - brand: charles-keith
+            cache: charleskeith
+          - brand: cos
+            cache: cos
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Fails (and saves nothing) if the site refuses the reader, so the
+      # previous week's list is kept.
+      - name: Read in-stock products, slowly
+        run: node scripts/fetch.mjs ${{ matrix.brand }}
+
+      - uses: actions/cache/save@v4
+        with:
+          path: data/raw/${{ matrix.brand }}.json
+          key: ${{ matrix.cache }}-${{ github.run_id }}

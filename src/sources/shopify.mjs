@@ -8,10 +8,13 @@
 // it never retries in disguise.
 //
 // Brand settings (src/brands.mjs): `site` (the store's address) and
-// `kind: 'levis' | 'skechers'`, which picks how its categories are read.
+// `kind` (levis, skechers, benlai, greyhound, jaspal), which picks how its
+// categories are read.
 
-const UA = 'OutfitFinderBot/1.0 (+https://github.com/wmanintu/outfit-finder; free, read-only list of clothes in stock in Thailand)';
-const DELAY = 10_000;
+import { byName, byWords } from './words.mjs';
+
+const UA = 'MeeMaiBot/1.0 (+https://github.com/wmanintu/outfit-finder; free, read-only list of clothes in stock in Thailand)';
+const DELAY = Number(process.env.SHOPIFY_DELAY_MS ?? 10_000);
 const MAX_PAGES = 40;
 const SIZE_ORDER = ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', '3XL', '4XL', 'One Size'];
 
@@ -75,9 +78,20 @@ function skechersCategory(p) {
   return 'skechers / other';
 }
 
-const CATEGORY = { levis: levisCategory, skechers: skechersCategory };
+// Benlai: "M_Straight Pants", "W_Jackets"; B_ / G_ are boys' and girls'.
+function benlaiCategory(p) {
+  const type = p.product_type.replace(/^(FALSE)?([MWBG]_)?/, '').replace(/[（(].*$/, '');
+  return byWords(type, p.title);
+}
+const greyhoundCategory = (p) => byWords(p.product_type, p.title);
+// Jaspal only says Apparel / Accessories / Home, so the name decides.
+const jaspalCategory = (p) => (/^home/i.test(p.product_type) ? 'other' : byName(p.title));
+
+const CATEGORY = { levis: levisCategory, skechers: skechersCategory, benlai: benlaiCategory, greyhound: greyhoundCategory, jaspal: jaspalCategory };
 
 function genderOf(p) {
+  const prefix = /^(?:FALSE)?([MW])_/.exec(p.product_type)?.[1];
+  if (prefix) return prefix === 'M' ? 'men' : 'women';
   const words = [...p.tags, p.product_type, p.title].join(' | ');
   if (/\bunisex\b/i.test(words)) return 'unisex';
   const women = /\bwomen\b|ผู้หญิง/i.test(words);
@@ -122,6 +136,9 @@ export async function fetchShopify(brand) {
   const items = [];
   for (const [i, p] of products.entries()) {
     if (/\b(kids?|boys?|girls?|baby|toddler)\b|เด็ก/i.test([...p.tags, p.product_type, p.title].join(' '))) continue;
+    if (/^(?:FALSE)?[BG]_/.test(p.product_type)) continue; // Benlai boys' and girls'
+    // Other brands a store resells (Jaspal sells ASICS): not this brand's own.
+    if (/^(asics|nike|adidas|new balance|puma|converse|vans|onitsuka|birkenstock|crocs)\b/i.test(p.title)) continue;
     const inStock = p.variants.filter((v) => v.available);
     if (!inStock.length) continue;
     const prices = inStock.map((v) => Number(v.price));

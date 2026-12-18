@@ -279,7 +279,16 @@ $('grid').addEventListener('click', (e) => {
   refreshSaved();
 });
 
+// Phones: the menus fold away behind a "Filters" button, which shows how
+// many are set (budget, brands, store, price, sort, on sale).
+function updateFiltersButton() {
+  const n = [state.tier, state.seller, state.max, state.sort, state.deals, state.brands.length].filter(Boolean).length;
+  $('filters-n').hidden = !n;
+  $('filters-n').textContent = n;
+}
+
 function render() {
+  updateFiltersButton();
   const list = filtered();
   $('count').textContent = list.length === 1 ? t(lang, 'count1') : t(lang, 'count', { n: list.length });
   $('empty').hidden = list.length > 0;
@@ -421,6 +430,11 @@ function bindControls() {
   $('sizes-open').onclick = () => {
     renderSizesDialog();
     $('sizes-dialog').showModal();
+  };
+  $('filters-toggle').onclick = (e) => {
+    const open = e.currentTarget.getAttribute('aria-expanded') !== 'true';
+    e.currentTarget.setAttribute('aria-expanded', open);
+    e.currentTarget.closest('.filters').classList.toggle('open', open);
   };
   $('reset-filters').onclick = () => {
     state = startState();

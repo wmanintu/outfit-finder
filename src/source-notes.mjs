@@ -9,10 +9,10 @@
 //   blocked   the site refuses automated readers outright (an error page
 //             instead of content)
 //   unchecked not checked yet
-// listed: whether the brand is in Outfit Finder (otherwise it is a brand
+// listed: whether the brand is in Mee Mai (otherwise it is a brand
 // people asked about that has no usable source).
 
-export const CHECKED = '2026-12-18';
+export const CHECKED = '2026-12-19';
 
 export const SOURCE_NOTES = [
   {
@@ -34,6 +34,26 @@ export const SOURCE_NOTES = [
     brand: 'Skechers', site: 'skechers.co.th', status: 'official', listed: true,
     en: 'Same as Levi\'s: its robots.txt allows reading the public product list, with stock per size, read one page every 10 seconds.',
     th: 'เหมือนกับ Levi\'s: robots.txt อนุญาตให้อ่านรายการสินค้าสาธารณะ พร้อมสต็อกแยกตามไซซ์ เราอ่านหน้าละ 10 วินาที',
+  },
+  {
+    brand: 'BENLAI', site: 'benlai.co.th', status: 'official', listed: true,
+    en: 'A Shopify store like Levi\'s: its robots.txt allows reading the public product list, with stock per size, read one page every 10 seconds. Kids\' items, socks and underwear are left out.',
+    th: 'ร้าน Shopify เช่นเดียวกับ Levi\'s: robots.txt อนุญาตให้อ่านรายการสินค้าสาธารณะ พร้อมสต็อกแยกตามไซซ์ เราอ่านหน้าละ 10 วินาที ไม่รวมสินค้าเด็ก ถุงเท้า และชุดชั้นใน',
+  },
+  {
+    brand: 'GREYHOUND', site: 'greyhound.co.th', status: 'official', listed: true,
+    en: 'A Shopify store: its robots.txt allows reading the public product list, with stock per size, read one page every 10 seconds.',
+    th: 'ร้าน Shopify: robots.txt อนุญาตให้อ่านรายการสินค้าสาธารณะ พร้อมสต็อกแยกตามไซซ์ เราอ่านหน้าละ 10 วินาที',
+  },
+  {
+    brand: 'JASPAL', site: 'jaspal.com', status: 'official', listed: true,
+    en: 'A Shopify store: its robots.txt allows reading the public product list, with stock per size, read one page every 10 seconds. Home goods and other brands the store resells (such as ASICS shoes) are left out.',
+    th: 'ร้าน Shopify: robots.txt อนุญาตให้อ่านรายการสินค้าสาธารณะ พร้อมสต็อกแยกตามไซซ์ เราอ่านหน้าละ 10 วินาที ไม่รวมของใช้ในบ้านและแบรนด์อื่นที่ร้านขาย (เช่น รองเท้า ASICS)',
+  },
+  {
+    brand: 'COS', site: 'th.cos.com', status: 'official', listed: true,
+    en: 'The brand\'s Thai store (cos.com sends Thailand there). Its robots.txt allows reading category and product pages. There is no stock list, so each product page is read for its sizes in stock, 5 seconds apart: about 45 minutes once a week.',
+    th: 'ร้านออนไลน์ประเทศไทยของแบรนด์ (cos.com ส่งผู้ใช้ในไทยมาที่นี่) robots.txt อนุญาตให้อ่านหน้าหมวดหมู่และหน้าสินค้า ไม่มีรายการสต็อกรวม จึงอ่านแต่ละหน้าสินค้าเพื่อดูไซซ์ที่มี ห่างกัน 5 วินาที ใช้เวลาประมาณ 45 นาทีสัปดาห์ละครั้ง',
   },
   {
     brand: 'Nike', site: 'nike.com/th', status: 'robots', listed: true,

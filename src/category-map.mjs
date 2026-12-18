@@ -39,6 +39,7 @@ export const CATEGORY_MAP = {
   'charleskeith / other': { skip: true }, // sunglasses, jewellery, charms
   'levis / other': { skip: true },
   'skechers / other': { skip: true },
+  other: { skip: true }, // own-store items that are not clothes, shoes, bags or belts
 
   // --- Accessories --------------------------------------------------------
   'accessories / belts': { group: 'belts', piece: 'Belts' },
@@ -77,6 +78,7 @@ export const CATEGORY_MAP = {
   'clothing / jackets & coats / blazers': { outfits: ['work'], piece: 'Jackets & coats' },
   'clothing / jackets & coats / suits & blazers': { outfits: ['work'], piece: 'Jackets & coats' },
   'clothing / jackets & coats / coats': { outfits: ['work', 'weekend'], piece: 'Jackets & coats' },
+  'clothing / knitwear': { outfits: ['work', 'weekend'], piece: 'Knitwear' },
   'clothing / jackets & coats / cardigans': { outfits: ['work', 'weekend'], piece: 'Knitwear' },
   'clothing / jeans': { outfits: ['weekend'], piece: 'Jeans' },
   'clothing / jeans / jeans jackets': { outfits: ['weekend'], piece: 'Jackets & coats' },
@@ -162,7 +164,7 @@ function centralKeys(category) {
 export function categoryKeys(item) {
   // Brands read from their own stores (Charles & Keith, Levi's, Skechers):
   // categories named like Central Online's (see src/sources/).
-  if (/charleskeith\.co\.th|levi\.co\.th|skechers\.co\.th/.test(item.url)) {
+  if (/charleskeith\.co\.th|levi\.co\.th|skechers\.co\.th|benlai\.co\.th|greyhound\.co\.th|jaspal\.com|th\.cos\.com/.test(item.url)) {
     const parts = (item.category || 'other').split(' / ');
     return parts.map((_, i) => parts.slice(0, parts.length - i).join(' / ')).concat(item.category === 'other' ? ['charleskeith / other'] : []);
   }

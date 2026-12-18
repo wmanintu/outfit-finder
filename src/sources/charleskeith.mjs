@@ -10,12 +10,12 @@
 // is left out of that update: it never retries in disguise.
 //
 // That makes about 1,500 pages, so a full read takes about 4.5 hours. It
-// runs once a week in its own workflow (.github/workflows/charleskeith.yml).
+// runs once a week in its own workflow (.github/workflows/slow-stores.yml).
 // `CK_LIMIT=20 npm run fetch -- charles-keith` reads only the first 20.
 import { get } from '../http.mjs';
 
 const SITE = 'https://www.charleskeith.co.th';
-const UA = 'OutfitFinderBot/1.0 (+https://github.com/wmanintu/outfit-finder; free, read-only list of clothes in stock in Thailand)';
+const UA = 'MeeMaiBot/1.0 (+https://github.com/wmanintu/outfit-finder; free, read-only list of clothes in stock in Thailand)';
 const MIN_DELAY = 10; // seconds, also the site's own Crawl-delay
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

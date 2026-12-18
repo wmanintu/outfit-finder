@@ -9,6 +9,7 @@
 // reviewed once instead of checking products one by one.
 import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { BRANDS, STORES, TIERS } from '../src/brands.mjs';
+import { tidyName } from '../src/names.mjs';
 
 // Verified official: only items read from a store marked official in
 // src/brands.mjs AND whose own link is on that store's host. A marketplace
@@ -50,6 +51,11 @@ const out = {
 };
 const unmapped = new Map(); // category key -> { brands, count, examples }
 let oldest = null;
+// A brand's read older than this is left out (and named as missing) rather
+// than showing stock that may be long gone. Normally every read is at most a
+// day old; the slow stores' weekly read is reused from the Actions cache, so
+// if one week's read fails, the previous one would otherwise linger.
+const MAX_AGE_DAYS = 10;
 
 for (const brand of BRANDS) {
   let raw;
@@ -58,6 +64,8 @@ for (const brand of BRANDS) {
   } catch {
     raw = { failed: 'not fetched' };
   }
+  const ageDays = raw.fetchedAt ? (Date.now() - new Date(raw.fetchedAt)) / 86_400_000 : 0;
+  if (!raw.failed && ageDays > MAX_AGE_DAYS) raw = { failed: `last read ${Math.floor(ageDays)} days ago, over the ${MAX_AGE_DAYS}-day limit` };
   if (raw.failed || !raw.items?.length) {
     out.missing.push(brand.name);
     console.log(`${brand.name}: missing (${raw.failed ?? 'no items'})`);
@@ -79,7 +87,7 @@ for (const brand of BRANDS) {
     const gender = fixGender(item);
     // Re-tagged as women's: use the photo on a woman.
     const image = gender === 'women' && item.imageWomen ? item.imageWomen : item.image;
-    items.push({ ...item, gender, image, groups: result.groups, type: result.type, sports: result.sports, tier: brand.tier, store: brand.store ?? brand.source, seller: sellerOf(item, brand) });
+    items.push({ ...item, name: tidyName(item.name), nameTh: tidyName(item.nameTh), gender, image, groups: result.groups, type: result.type, sports: result.sports, tier: brand.tier, store: brand.store ?? brand.source, seller: sellerOf(item, brand) });
   }
   out.items.push(...items);
   out.brands.push({ id: brand.id, name: brand.name, tier: brand.tier, store: brand.store ?? brand.source, count: items.length,

@@ -2,7 +2,7 @@
 // colour to pick, a "got it" tick for use in the shop, and a large, plain
 // "show to staff" view.
 import { t } from './i18n.js';
-import { baht, esc, nameOf, urlOf, verifiedBadge, setStores } from './render.js';
+import { baht, esc, imgAttrs, nameOf, urlOf, verifiedBadge, setStores } from './render.js';
 import { loadList, saveList } from './list.js';
 
 const lang = document.documentElement.lang === 'th' ? 'th' : 'en';
@@ -51,7 +51,7 @@ function itemHTML(e) {
   const picked = [size && `${t(lang, 'listSize')}: ${size}`, color && `${t(lang, 'listColour')}: ${color}`].filter(Boolean).join(' · ');
   return `<li class="litem${e.got ? ' got' : ''}" data-id="${esc(e.id)}">
       <label class="tick"><input type="checkbox" data-field="got"${e.got ? ' checked' : ''}><span>${esc(t(lang, 'listGot'))}</span></label>
-      <div class="limg">${i.image ? `<img src="${esc(i.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</div>
+      <div class="limg">${i.image ? `<img ${imgAttrs(i.image, '96px')} alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</div>
       <div class="lbody">
         <p class="by">${esc(i.brand)}${verifiedBadge(i, lang)}</p>
         <h3>${esc(nameOf(i, lang))}</h3>

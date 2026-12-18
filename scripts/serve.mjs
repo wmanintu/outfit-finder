@@ -30,4 +30,4 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404).end('Not found');
   }
-}).listen(port, () => console.log(`Outfit Finder on http://localhost:${port}`));
+}).listen(port, () => console.log(`Mee Mai on http://localhost:${port}`));

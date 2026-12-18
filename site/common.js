@@ -1,5 +1,8 @@
-// Runs on every page: the light/dark toggle, and the language choice (on a
-// first visit from a Thai browser it opens the Thai version).
+// Runs on every page: the light/dark toggle, and the language choice. Thai is
+// the main language; a visitor who picked English (the header link or the
+// Preferences page) is taken to the English page from then on. The browser's
+// language is not guessed from: search engines read in English and would
+// otherwise never see the Thai pages.
 const KEY = 'outfit-lang';
 const pageLang = document.documentElement.lang;
 const link = document.getElementById('lang-switch');
@@ -9,8 +12,8 @@ try {
   saved = localStorage.getItem(KEY);
 } catch {}
 
-const wanted = saved || ((navigator.languages?.[0] || navigator.language || '').toLowerCase().startsWith('th') ? 'th' : 'en');
-if (link && wanted !== pageLang && link.dataset.lang === wanted) {
+const wanted = saved;
+if (link && wanted && wanted !== pageLang && link.dataset.lang === wanted) {
   location.replace(link.href + location.hash);
 }
 

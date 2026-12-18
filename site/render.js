@@ -3,6 +3,23 @@
 import { t } from './i18n.js';
 import { HEART_SVG } from './list.js';
 
+// Photos at the size they are shown. Shopify's and UNIQLO's image servers
+// resize on request (?width=), which cuts a card photo from ~330 KB to
+// ~30-50 KB. Other stores' photos are used as they are.
+const RESIZES = /^https:\/\/(cdn\.shopify\.com|image\.uniqlo\.com)\//;
+export function sized(url, width) {
+  if (!RESIZES.test(url)) return url;
+  const u = new URL(url);
+  u.searchParams.set('width', width);
+  return u.href;
+}
+// src and srcset for an <img>: a phone card is about half the screen wide, a
+// desktop card about 230 px; the browser picks the size for the screen.
+export function imgAttrs(url, sizes) {
+  if (!RESIZES.test(url)) return `src="${esc(url)}"`;
+  return `src="${esc(sized(url, 480))}" srcset="${esc(sized(url, 320))} 320w, ${esc(sized(url, 480))} 480w, ${esc(sized(url, 800))} 800w" sizes="${sizes}"`;
+}
+
 export const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -67,6 +84,17 @@ export function sourceLine(item, lang) {
 export const saveButton = (item, lang, saved) =>
   `<button type="button" class="save" data-id="${esc(item.id)}" aria-pressed="${saved ? 'true' : 'false'}" aria-label="${esc(t(lang, saved ? 'listSaved' : 'listSave'))}" title="${esc(t(lang, saved ? 'listSaved' : 'listSave'))}">${HEART_SVG}</button>`;
 
+// "3 colours", with the store's colour names on hover (and read out by
+// screen readers). Only stores that list all colours on one product (UNIQLO,
+// BENLAI, JASPAL, GREYHOUND) have more than one; elsewhere each colour is its
+// own card.
+const colourName = (c) => (c === c.toUpperCase() ? c.toLowerCase().replace(/(^|[\s/-])\p{L}/gu, (m) => m.toUpperCase()) : c);
+function coloursLine(item, lang) {
+  if (item.colors.length < 2) return '';
+  const names = item.colors.map(colourName).join(', ');
+  return `<p class="colors" title="${esc(names)}">${esc(t(lang, 'colours', { n: item.colors.length }))}<span class="sr-only">: ${esc(names)}</span></p>`;
+}
+
 export function cardHTML(item, lang, mine = '', gender = 'all', saved = false) {
   const image = (gender === 'women' && item.imageWomen) || item.image;
   const sale = item.price < item.fullPrice;
@@ -79,7 +107,7 @@ export function cardHTML(item, lang, mine = '', gender = 'all', saved = false) {
     : '';
   return `<li class="card"><a href="${esc(urlOf(item, lang))}" target="_blank" rel="noopener">
       <div class="img">
-        ${image ? `<img src="${esc(image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}
+        ${image ? `<img ${imgAttrs(image, '(max-width: 560px) 48vw, 240px')} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}
         ${sale ? `<span class="badge sale">−${pct}%</span>` : ''}
         ${item.storeOnly ? `<span class="badge store">${esc(t(lang, 'storeOnly'))}</span>` : ''}
       </div>
@@ -88,7 +116,7 @@ export function cardHTML(item, lang, mine = '', gender = 'all', saved = false) {
         <h2>${esc(nameOf(item, lang))}</h2>
         <p class="price">${baht(item.price)}${sale ? ` <s>${baht(item.fullPrice)}</s>` : ''}</p>
         ${sizes}
-        ${item.colors.length > 1 ? `<p class="colors">${esc(t(lang, 'colours', { n: item.colors.length }))}</p>` : ''}
+        ${coloursLine(item, lang)}
         ${sourceLine(item, lang)}
       </div>
     </a>${saveButton(item, lang, saved)}</li>`;

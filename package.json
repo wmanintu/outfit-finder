@@ -12,6 +12,7 @@
     "classify": "node scripts/classify.mjs",
     "update": "node scripts/fetch.mjs && node scripts/classify.mjs",
     "build": "node scripts/build.mjs",
-    "dev": "node scripts/build.mjs && node scripts/serve.mjs"
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs",
+    "check": "node scripts/check-site.mjs"
   }
 }

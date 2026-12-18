@@ -74,7 +74,9 @@ export function categorize(item) {
   // Only real sleepwear goes in this group. Uniqlo's "Loungewear" section is
   // easy shorts and pants, which are everyday clothes, so it is not used.
 
-  if (has(text, /\b(belt|tie|necktie)\b/)) return has(text, /\bbelt\b/) ? ['belts'] : [];
+  // Belts and neckties, but not "Pants With Belt Loops" or "Tie-Ankle Pants".
+  const garment = /\b(with|belted|loops?|pants|trousers|jeans|shorts|skirts?|dress(es)?|coats?|jackets?|shirts?|tops?|blouses?)\b/;
+  if (has(text, /\b(belt|tie|necktie)\b/) && !has(name, garment)) return has(text, /\bbelt\b/) ? ['belts'] : [];
 
   const sports = sportsOf(item);
   // Denim "track tops" and the like are fashion, not sportswear.
@@ -132,7 +134,7 @@ export function isUnwanted(item) {
 export function refineOutfits(outfits, item) {
   const name = cleanName(item);
   // A belt filed among clothes (but not a "Dress With Belt").
-  if (has(name, /\bbelts?\b/) && !has(name, /\b(with|belted|dress|skirt|pants|trousers)\b/)) return ['belts'];
+  if (has(name, /\bbelts?\b/) && !has(name, /\b(with|belted|loops?|dress|skirt|pants|trousers|jeans|shorts|coat|jacket)\b/)) return ['belts'];
   if (has(name, PYJAMA) || outfits.includes('sleepwear')) return ['sleepwear'];
   const groups = new Set(outfits);
   // An easy-care dress or a non-iron shirt in a casual section is also office wear.

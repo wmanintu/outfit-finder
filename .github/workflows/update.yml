@@ -1,13 +1,13 @@
 name: Refresh products and publish
 
-# Once a week, right after "Read Charles & Keith (weekly)" finishes (about
+# Once a week, right after "Read slow stores (weekly)" finishes (about
 # 01:00 on Monday, Bangkok time), on every push to main, and on demand from
 # the Actions tab. Each run rebuilds the product list
 # from scratch, so sold-out and discontinued items drop off. If any brand
 # fails, nothing is published and the previous list stays live.
 on:
   workflow_run:
-    workflows: ['Read Charles & Keith (weekly)']
+    workflows: ['Read slow stores (weekly)']
     types: [completed]
   push:
     branches: [main]
@@ -33,8 +33,8 @@ jobs:
         with:
           node-version: 22
 
-      # The latest Charles & Keith read (see charleskeith.yml). If there is
-      # none, the site is built without that brand.
+      # The latest reads of the slow stores (see slow-stores.yml). If there
+      # is none, the site is built without that brand.
       - name: Restore the latest Charles & Keith read
         uses: actions/cache/restore@v4
         with:
@@ -42,18 +42,32 @@ jobs:
           key: charleskeith-latest
           restore-keys: charleskeith-
 
+      - name: Restore the latest COS read
+        uses: actions/cache/restore@v4
+        with:
+          path: data/raw/cos.json
+          key: cos-latest
+          restore-keys: cos-
+
       # Downloads every brand, then sorts by src/category-map.mjs. Store
       # categories missing from the map are listed in the run summary.
       - name: Collect in-stock products
         run: npm run update
 
-      # SITE_URL and CF_BEACON_TOKEN are optional repository variables
+      # SITE_URL, CF_BEACON_TOKEN and GOOGLE_SITE_VERIFICATION are optional
+      # repository variables
       # (Settings > Secrets and variables > Actions > Variables).
-      - name: Build English and Thai pages
+      - name: Build Thai and English pages
         run: npm run build
         env:
           SITE_URL: ${{ vars.SITE_URL }}
           CF_BEACON_TOKEN: ${{ vars.CF_BEACON_TOKEN || '97fcbd0458d5444b9854a86fdcc0a348' }}
+          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+
+      # Sitemap, canonical links and language links, as search engines read
+      # them (scripts/check-site.mjs). A mistake stops the publish.
+      - name: Check the site for search engines
+        run: npm run check
 
       - uses: actions/upload-pages-artifact@v3
         with:
