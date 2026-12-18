@@ -153,28 +153,35 @@ function homePage(lang) {
         <span class="sr">${esc(S.search)}</span>
         <input id="q" type="search" placeholder="${esc(S.searchPlaceholder)}" autocomplete="off" />
       </label>
-      <div class="chips" id="brands" role="group" aria-label="${esc(S.brands)}"></div>
-      <button type="button" class="sizes-btn" id="sizes-open">${esc(S.setSizes)}</button>
-      <label class="check" id="only-mine-label" hidden><input type="checkbox" id="only-mine" /> ${esc(S.onlyMine)}</label>
-      <label>
-        ${esc(S.budget)}
-        <select id="tier">
-          ${opt('', S.tiers.all)}${opt('budget', S.tiers.budget)}${opt('mid', S.tiers.mid)}${opt('premium', S.tiers.premium)}
-        </select>
-      </label>
-      <label>
-        ${esc(S.upTo)}
-        <select id="max">
-          ${opt('', S.anyPrice)}${[500, 1000, 1500, 2000, 3000].map((n) => opt(n, `฿${n.toLocaleString('en-US')}`)).join('')}
-        </select>
-      </label>
-      <label>
-        ${esc(S.sort)}
-        <select id="sort">
-          ${opt('', S.sortStore)}${opt('price-asc', S.sortAsc)}${opt('price-desc', S.sortDesc)}${opt('deal', S.sortDeal)}
-        </select>
-      </label>
-      <label class="check"><input type="checkbox" id="deals" /> ${esc(S.onSale)}</label>
+      <div class="controls">
+        <label class="field">
+          <span>${esc(S.budget)}</span>
+          <select id="tier">
+            ${opt('', S.tiers.all)}${opt('budget', S.tiers.budget)}${opt('mid', S.tiers.mid)}${opt('premium', S.tiers.premium)}
+          </select>
+        </label>
+        <div class="field">
+          <span id="brands-caption">${esc(S.brands)}</span>
+          <button type="button" class="select-btn" id="brands-open" aria-haspopup="dialog" aria-labelledby="brands-caption brands-open">${esc(S.allBrands)}</button>
+        </div>
+        <label class="field">
+          <span>${esc(S.upTo)}</span>
+          <select id="max">
+            ${opt('', S.anyPrice)}${[500, 1000, 1500, 2000, 3000, 5000].map((n) => opt(n, `฿${n.toLocaleString('en-US')}`)).join('')}
+          </select>
+        </label>
+        <label class="field">
+          <span>${esc(S.sort)}</span>
+          <select id="sort">
+            ${opt('', S.sortStore)}${opt('price-asc', S.sortAsc)}${opt('price-desc', S.sortDesc)}${opt('deal', S.sortDeal)}
+          </select>
+        </label>
+      </div>
+      <div class="toggles">
+        <button type="button" class="sizes-btn" id="sizes-open">${esc(S.setSizes)}</button>
+        <label class="check" id="only-mine-label" hidden><input type="checkbox" id="only-mine" /> ${esc(S.onlyMine)}</label>
+        <label class="check"><input type="checkbox" id="deals" /> ${esc(S.onSale)}</label>
+      </div>
     </section>
 
     <main class="wrap">
@@ -183,6 +190,18 @@ function homePage(lang) {
       <p class="empty" id="empty" hidden>${esc(S.empty)}</p>
     </main>
 ${footer(lang, 'home')}
+
+    <dialog id="brands-dialog" aria-labelledby="brands-title">
+      <form method="dialog">
+        <h2 id="brands-title">${esc(S.brands)}</h2>
+        <p class="hint">${esc(S.brandsHint)}</p>
+        <div id="brands"></div>
+        <div class="actions">
+          <button type="button" id="brands-clear" class="link">${esc(S.showAllBrands)}</button>
+          <button value="close" class="primary">${esc(S.done)}</button>
+        </div>
+      </form>
+    </dialog>
 
     <dialog id="sizes-dialog" aria-labelledby="sizes-title">
       <form method="dialog">

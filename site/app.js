@@ -71,7 +71,7 @@ const fitsGender = (item) => state.gender === 'all' || item.gender === 'unisex' 
 const fitsTier = (item) => !state.tier || item.tier === state.tier;
 const brandsInTier = () => data.brands.filter((b) => !state.tier || b.tier === state.tier);
 
-function filtered({ ignoreGroup = false, ignoreSport = false, ignorePiece = false } = {}) {
+function filtered({ ignoreGroup = false, ignoreSport = false, ignorePiece = false, ignoreBrands = false } = {}) {
   const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
   const max = Number(state.max) || Infinity;
   // Brands picked earlier that are outside the chosen budget do not count.
@@ -82,7 +82,7 @@ function filtered({ ignoreGroup = false, ignoreSport = false, ignorePiece = fals
       (ignoreGroup || ignoreSport || !state.sport || !SPORT_GROUPS.includes(state.group) || i.sports?.includes(state.sport)) &&
       (ignoreGroup || ignorePiece || !state.piece || i.type === state.piece) &&
       fitsTier(i) &&
-      (chosen.length === 0 || chosen.includes(i.brand)) &&
+      (ignoreBrands || chosen.length === 0 || chosen.includes(i.brand)) &&
       i.price <= max &&
       (!state.deals || i.price < i.fullPrice) &&
       fitsGender(i) &&
@@ -185,13 +185,41 @@ function renderPieces() {
   );
 }
 
+// Brands live in their own panel, grouped by budget, so the filter bar
+// stays one tidy row whatever the number of brands.
 function renderBrands() {
+  const shownBrands = brandsInTier();
+  const picked = state.brands.filter((n) => shownBrands.some((b) => b.name === n));
+  $('brands-open').textContent =
+    picked.length === 0 ? t(lang, 'allBrands') : picked.length === 1 ? picked[0] : t(lang, 'nBrands', { n: picked.length });
+  $('brands-open').classList.toggle('on', picked.length > 0);
+
+  const base = filtered({ ignoreBrands: true });
+  const counts = {};
+  for (const i of base) counts[i.brand] = (counts[i.brand] ?? 0) + 1;
+  const tiers = (data.tiers ?? ['']).filter((tier) => shownBrands.some((b) => (b.tier ?? '') === tier));
   $('brands').replaceChildren(
-    ...brandsInTier().map((br) =>
-      button('chip', esc(br.name), state.brands.includes(br.name), () => {
-        state.brands = state.brands.includes(br.name) ? state.brands.filter((n) => n !== br.name) : [...state.brands, br.name];
-      }),
-    ),
+    ...tiers.map((tier) => {
+      const group = document.createElement('section');
+      group.className = 'brand-tier';
+      const h = document.createElement('h3');
+      h.textContent = tier ? t(lang, `tiers.${tier}`) : '';
+      const chips = document.createElement('div');
+      chips.className = 'chips';
+      chips.replaceChildren(
+        ...shownBrands
+          .filter((b) => (b.tier ?? '') === tier)
+          .map((br) =>
+            button('chip', `${esc(br.name)} <span>${counts[br.name] ?? 0}</span>`, state.brands.includes(br.name), () => {
+              state.brands = state.brands.includes(br.name)
+                ? state.brands.filter((n) => n !== br.name)
+                : [...state.brands, br.name];
+            }),
+          ),
+      );
+      group.append(h, chips);
+      return group;
+    }),
   );
 }
 
@@ -216,14 +244,17 @@ function renderSizesDialog() {
         const opts = sizeOptions(br.name, area);
         const saved = sizes[br.name]?.[area] ?? '';
         if (opts.length === 0 && !saved) return '<td class="na">—</td>';
+        const caption = esc(t(lang, `areas.${area}`));
         if (saved && !opts.includes(saved)) opts.unshift(saved);
         const label = (o) => (area === 'waist' ? t(lang, 'waistOption', { in: o, cm: Math.round(o * 2.54) }) : o);
-        return `<td><select data-brand="${esc(br.name)}" data-area="${area}" aria-label="${esc(br.name)} ${esc(t(lang, `areas.${area}`))}">
+        return `<td data-label="${caption}"><select data-brand="${esc(br.name)}" data-area="${area}" aria-label="${esc(br.name)} ${esc(t(lang, `areas.${area}`))}">
           <option value="">${esc(t(lang, 'notSet'))}</option>${opts
             .map((o) => `<option value="${esc(o)}"${o === saved ? ' selected' : ''}>${esc(label(o))}</option>`)
             .join('')}
         </select></td>`;
       });
+      // A brand with nothing to size here (bags only, for example) is left out.
+      if (cells.every((c) => c.includes('class="na"'))) return '';
       return `<tr><th scope="row">${esc(br.name)}</th>${cells.join('')}</tr>`;
     })
     .join('');
@@ -315,6 +346,15 @@ function bindControls() {
       update();
     };
   }
+  $('brands-open').onclick = () => {
+    renderBrands();
+    $('brands-dialog').showModal();
+  };
+  $('brands-clear').onclick = () => {
+    state.brands = [];
+    shown = PAGE;
+    update();
+  };
   $('sizes-open').onclick = () => {
     renderSizesDialog();
     $('sizes-dialog').showModal();
