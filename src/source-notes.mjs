@@ -26,14 +26,14 @@ export const SOURCE_NOTES = [
     th: 'robots.txt ของเว็บไซต์อนุญาตให้อ่านหน้าสินค้าได้ หากรอ 10 วินาทีระหว่างแต่ละหน้า เราทำตามนั้น การอ่านทั้งหมดจึงใช้เวลาประมาณ 4.5 ชั่วโมงสัปดาห์ละครั้ง และตรวจสต็อกรายสินค้า ไม่ใช่รายไซซ์',
   },
   {
-    brand: "Levi's", site: 'levi.co.th', status: 'possible', listed: true,
-    en: 'Its robots.txt allows reading products. An earlier, faster reader of ours was turned away with "too many requests" (HTTP 429), so Levi\'s is read from Central Online for now. A slower reader that follows the site\'s pace is planned.',
-    th: 'robots.txt ของเว็บไซต์อนุญาตให้อ่านข้อมูลสินค้า แต่ตัวอ่านเวอร์ชันก่อนของเราที่อ่านเร็วเกินไปถูกปฏิเสธด้วย "คำขอมากเกินไป" (HTTP 429) ตอนนี้จึงอ่าน Levi\'s จาก Central Online ไปก่อน และมีแผนทำตัวอ่านที่ช้าลงตามจังหวะของเว็บไซต์',
+    brand: "Levi's", site: 'levi.co.th', status: 'official', listed: true,
+    en: 'Its robots.txt allows reading the store\'s public product list, with stock per size. We read it one page every 10 seconds. (An earlier, faster reader of ours that posed as a browser was turned away with "too many requests"; this one names itself and is allowed.)',
+    th: 'robots.txt ของเว็บไซต์อนุญาตให้อ่านรายการสินค้าสาธารณะของร้าน พร้อมสต็อกแยกตามไซซ์ เราอ่านหน้าละ 10 วินาที (ตัวอ่านเวอร์ชันก่อนของเราที่อ่านเร็วและแสร้งเป็นเบราว์เซอร์เคยถูกปฏิเสธด้วย "คำขอมากเกินไป" ส่วนตัวอ่านปัจจุบันระบุชื่อตัวเองและได้รับอนุญาต)',
   },
   {
-    brand: 'Skechers', site: 'skechers.co.th', status: 'possible', listed: true,
-    en: 'Same as Levi\'s: its robots.txt allows reading products, but an earlier, faster reader was turned away (HTTP 429). Read from Central Online for now; a slower reader is planned.',
-    th: 'เหมือนกับ Levi\'s: robots.txt อนุญาตให้อ่านข้อมูลสินค้า แต่ตัวอ่านเวอร์ชันก่อนที่เร็วเกินไปถูกปฏิเสธ (HTTP 429) ตอนนี้จึงอ่านจาก Central Online ไปก่อน และมีแผนทำตัวอ่านที่ช้าลง',
+    brand: 'Skechers', site: 'skechers.co.th', status: 'official', listed: true,
+    en: 'Same as Levi\'s: its robots.txt allows reading the public product list, with stock per size, read one page every 10 seconds.',
+    th: 'เหมือนกับ Levi\'s: robots.txt อนุญาตให้อ่านรายการสินค้าสาธารณะ พร้อมสต็อกแยกตามไซซ์ เราอ่านหน้าละ 10 วินาที',
   },
   {
     brand: 'Nike', site: 'nike.com/th', status: 'robots', listed: true,

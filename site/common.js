@@ -55,3 +55,18 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
   } catch {}
   if (!saved) showTheme(e.matches ? 'dark' : 'light');
 });
+
+// Shopping list count on the heart in the header.
+const countEl = document.getElementById('list-count');
+function showListCount() {
+  if (!countEl) return;
+  let n = 0;
+  try {
+    n = (JSON.parse(localStorage.getItem('outfit-list')) ?? []).length;
+  } catch {}
+  countEl.hidden = n === 0;
+  countEl.textContent = n > 99 ? '99+' : String(n);
+}
+showListCount();
+window.addEventListener('outfit-list', showListCount);
+window.addEventListener('storage', (e) => e.key === 'outfit-list' && showListCount());

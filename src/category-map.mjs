@@ -37,6 +37,8 @@ export const CATEGORY_MAP = {
   'sports apparel / sports bra': { skip: true },
   underwear: { skip: true },
   'charleskeith / other': { skip: true }, // sunglasses, jewellery, charms
+  'levis / other': { skip: true },
+  'skechers / other': { skip: true },
 
   // --- Accessories --------------------------------------------------------
   'accessories / belts': { group: 'belts', piece: 'Belts' },
@@ -158,8 +160,9 @@ function centralKeys(category) {
 // The keys to try for a product, most specific first. The first is the one
 // reported when nothing matches.
 export function categoryKeys(item) {
-  // Charles & Keith: categories named like Central Online's (see its source).
-  if (/charleskeith\.co\.th/.test(item.url)) {
+  // Brands read from their own stores (Charles & Keith, Levi's, Skechers):
+  // categories named like Central Online's (see src/sources/).
+  if (/charleskeith\.co\.th|levi\.co\.th|skechers\.co\.th/.test(item.url)) {
     const parts = (item.category || 'other').split(' / ');
     return parts.map((_, i) => parts.slice(0, parts.length - i).join(' / ')).concat(item.category === 'other' ? ['charleskeith / other'] : []);
   }

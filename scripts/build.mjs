@@ -7,6 +7,7 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { STRINGS, t } from '../site/i18n.js';
 import { cardHTML, esc } from '../site/render.js';
+import { HEART_SVG } from '../site/list.js';
 import { CHECKED, SOURCE_NOTES } from '../src/source-notes.mjs';
 
 const SITE_URL = (process.env.SITE_URL || 'https://wmanintu.github.io/outfit-finder/').replace(/\/?$/, '/');
@@ -29,6 +30,7 @@ const PAGES = {
   about: { en: 'about/', th: 'th/about/' },
   sources: { en: 'sources/', th: 'th/sources/' },
   schedule: { en: 'schedule/', th: 'th/schedule/' },
+  list: { en: 'list/', th: 'th/list/' },
   settings: { en: 'settings/', th: 'th/settings/' },
 };
 const rootOf = (path) => '../'.repeat(path.split('/').filter(Boolean).length);
@@ -61,7 +63,7 @@ function head(lang, page, { title, description, jsonLd }) {
     <title>${esc(title)}</title>
     <meta name="description" content="${esc(description)}" />
     <link rel="canonical" href="${SITE_URL}${path}" />
-    ${page === 'settings' ? '<meta name="robots" content="noindex" />' : ''}
+    ${page === 'settings' || page === 'list' ? '<meta name="robots" content="noindex" />' : ''}
     ${alt}
     <link rel="alternate" hreflang="x-default" href="${SITE_URL}${PAGES[page].en}" />
     <meta property="og:type" content="website" />
@@ -97,6 +99,7 @@ function header(lang, page, { withGender = false } = {}) {
           <div class="top-actions">
             <a class="lang" id="lang-switch" data-lang="${other}" hreflang="${other}" lang="${other}"
                href="${root}${PAGES[page][other]}">${esc(t(lang, 'otherLang'))}</a>
+            <a class="icon-btn list-btn" href="${root}${PAGES.list[lang]}" aria-label="${esc(t(lang, 'listTitle'))}" title="${esc(t(lang, 'listTitle'))}"${page === 'list' ? ' aria-current="page"' : ''}>${HEART_SVG}<span class="list-count" id="list-count" hidden></span></a>
             <a class="icon-btn" href="${root}${PAGES.settings[lang]}" aria-label="${esc(t(lang, 'prefsTitle'))}" title="${esc(t(lang, 'prefsTitle'))}"${page === 'settings' ? ' aria-current="page"' : ''}>${GEAR}</a>
             <button type="button" class="theme-toggle" id="theme-toggle"
                     data-label-dark="${esc(t(lang, 'themeDark'))}" data-label-light="${esc(t(lang, 'themeLight'))}"
@@ -115,7 +118,8 @@ function footer(lang, page) {
     <footer class="foot">
       <div class="wrap">
         <p>${esc(t(lang, 'footNote'))}</p>
-        <p class="foot-links"><a class="about-link" href="${root}${PAGES.about[lang]}">${esc(t(lang, 'aboutLink'))} →</a>
+        <p class="foot-links"><a class="about-link" href="${root}${PAGES.list[lang]}">${esc(t(lang, 'listLink'))} →</a>
+          <a class="about-link" href="${root}${PAGES.about[lang]}">${esc(t(lang, 'aboutLink'))} →</a>
           <a class="about-link" href="${root}${PAGES.sources[lang]}">${esc(t(lang, 'sourcesLink'))} →</a>
           <a class="about-link" href="${root}${PAGES.schedule[lang]}">${esc(t(lang, 'schedLink'))} →</a>
           <a class="about-link" href="${root}${PAGES.settings[lang]}">${esc(t(lang, 'prefsTitle'))} →</a></p>
@@ -337,6 +341,38 @@ ${footer(lang, 'schedule')}
 `;
 }
 
+function listPage(lang) {
+  const S = STRINGS[lang];
+  const root = rootOf(PAGES.list[lang]);
+  const jsonLd = { '@context': 'https://schema.org', '@type': 'WebPage', name: S.listTitle, url: `${SITE_URL}${PAGES.list[lang]}`, inLanguage: lang };
+  return `${head(lang, 'list', { title: `${S.listTitle} · Outfit Finder`, description: S.listDescription, jsonLd })}
+  <body data-lang="${lang}">${header(lang, 'list')}
+    <main class="wrap shop-list">
+      <h1>${esc(S.listTitle)}</h1>
+      <p class="lede edit-only">${esc(S.listLede)}</p>
+      <p class="staff-hint">${esc(S.listStaffHint)}</p>
+      <div class="list-tools" id="list-tools" hidden>
+        <p class="list-summary" id="list-summary"></p>
+        <div class="list-buttons">
+          <button type="button" class="primary-btn" id="list-staff" aria-pressed="false">${esc(S.listStaff)}</button>
+          <button type="button" class="link edit-only" id="list-clear-got" hidden>${esc(S.listClearGot)}</button>
+          <button type="button" class="link edit-only" id="list-clear">${esc(S.listClear)}</button>
+        </div>
+      </div>
+      <div class="list-empty" id="list-empty">
+        <p>${esc(S.listEmpty)}</p>
+        <p><a class="primary-link" href="${root}${PAGES.home[lang]}">${esc(S.listBrowse)}</a></p>
+      </div>
+      <div id="list"></div>
+      <p class="note edit-only">${esc(S.listNote)}</p>
+    </main>
+${footer(lang, 'list')}
+    <script type="module" src="${root}shopping.js"></script>
+  </body>
+</html>
+`;
+}
+
 function settingsPage(lang) {
   const S = STRINGS[lang];
   const root = rootOf(PAGES.settings[lang]);
@@ -397,7 +433,7 @@ ${footer(lang, 'settings')}
 
 function sitemap() {
   // The Preferences page has nothing for search engines.
-  const urls = Object.entries(PAGES).filter(([page]) => page !== 'settings').map(([, paths]) => paths).flatMap((paths) =>
+  const urls = Object.entries(PAGES).filter(([page]) => page !== 'settings' && page !== 'list').map(([, paths]) => paths).flatMap((paths) =>
     Object.values(paths).map(
       (p) => `  <url>
     <loc>${SITE_URL}${p}</loc>
@@ -417,11 +453,11 @@ ${urls.join('\n')}
 
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
-for (const f of ['app.js', 'common.js', 'i18n.js', 'prefs.js', 'render.js', 'schedule.js', 'settings.js', 'style.css']) await cp(new URL(f, site), new URL(f, dist));
+for (const f of ['app.js', 'common.js', 'i18n.js', 'prefs.js', 'list.js', 'render.js', 'schedule.js', 'shopping.js', 'settings.js', 'style.css']) await cp(new URL(f, site), new URL(f, dist));
 await cp(new URL('data/', site), new URL('data/', dist), { recursive: true });
 
 for (const lang of Object.keys(STRINGS)) {
-  for (const [page, render] of Object.entries({ home: homePage, about: aboutPage, sources: sourcesPage, schedule: schedulePage, settings: settingsPage })) {
+  for (const [page, render] of Object.entries({ home: homePage, about: aboutPage, sources: sourcesPage, schedule: schedulePage, list: listPage, settings: settingsPage })) {
     const dir = new URL(PAGES[page][lang], dist);
     await mkdir(dir, { recursive: true });
     await writeFile(new URL('index.html', dir), render(lang));

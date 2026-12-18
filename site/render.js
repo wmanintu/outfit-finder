@@ -1,6 +1,7 @@
 // Markup shared by the build (pre-rendered HTML for search engines and a fast
 // first view) and by app.js in the browser.
 import { t } from './i18n.js';
+import { HEART_SVG } from './list.js';
 
 export const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -62,7 +63,11 @@ export function sourceLine(item, lang) {
   return `<p class="src" title="${esc(hint)}">${esc(t(lang, 'sold.via', vars))}</p>`;
 }
 
-export function cardHTML(item, lang, mine = '', gender = 'all') {
+// The heart button sits outside the link (a button inside a link is invalid).
+export const saveButton = (item, lang, saved) =>
+  `<button type="button" class="save" data-id="${esc(item.id)}" aria-pressed="${saved ? 'true' : 'false'}" aria-label="${esc(t(lang, saved ? 'listSaved' : 'listSave'))}" title="${esc(t(lang, saved ? 'listSaved' : 'listSave'))}">${HEART_SVG}</button>`;
+
+export function cardHTML(item, lang, mine = '', gender = 'all', saved = false) {
   const image = (gender === 'women' && item.imageWomen) || item.image;
   const sale = item.price < item.fullPrice;
   const pct = Math.round((1 - item.price / item.fullPrice) * 100);
@@ -86,5 +91,5 @@ export function cardHTML(item, lang, mine = '', gender = 'all') {
         ${item.colors.length > 1 ? `<p class="colors">${esc(t(lang, 'colours', { n: item.colors.length }))}</p>` : ''}
         ${sourceLine(item, lang)}
       </div>
-    </a></li>`;
+    </a>${saveButton(item, lang, saved)}</li>`;
 }

@@ -141,6 +141,32 @@ export const STRINGS = {
     aboutLink: 'About & mission',
     sourcesLink: 'Where the data comes from',
     schedLink: 'Update schedule',
+    listSave: 'Save to shopping list',
+    listSaved: 'Saved to shopping list (tap to remove)',
+    listLink: 'Shopping list',
+    listTitle: 'Shopping list',
+    listDescription: 'Clothes you saved, grouped by brand, to show staff or find quickly in the shop.',
+    listLede: 'Items you saved, grouped by brand. In the shop, tick off what you have, or tap "Show to staff" for a clear view to show a shop assistant or cashier.',
+    listEmpty: 'Nothing saved yet. Tap the heart on any item to add it here.',
+    listBrowse: 'Browse clothes',
+    listCount: '{n} items',
+    listCount1: '1 item',
+    listTotal: 'Total',
+    listStaff: 'Show to staff',
+    listStaffExit: 'Back to my list',
+    listStaffHint: 'Please help me find these items. Thank you!',
+    listClearGot: 'Remove ticked items',
+    listClear: 'Clear list',
+    listClearConfirm: 'Remove every item from your shopping list?',
+    listGot: 'Got it',
+    listRemove: 'Remove',
+    listSize: 'Size',
+    listColour: 'Colour',
+    listChoose: 'Choose',
+    listGone: 'No longer in stock online. The shop may still have it.',
+    listView: 'View online',
+    listNote: 'Prices and stock come from the online stores and are checked once a week; a shop\'s stock and prices can differ. Your list is saved in this browser only.',
+    listAt: 'Seen at {store}',
     schedTitle: 'Update schedule',
     schedDescription: 'When Outfit Finder reads each store and rebuilds its list of clothes in stock in Thailand.',
     schedLede: 'The whole list is rebuilt from scratch once a week, so anything sold out or no longer sold drops off. Times are Bangkok time.',
@@ -151,10 +177,10 @@ export const STRINGS = {
     schedCols: { when: 'When (Bangkok time)', what: 'What happens', takes: 'Takes' },
     schedRows: [
       ['Sunday, 20:30', 'Charles &amp; Keith is read from its own website, one page every 10 seconds as the site asks.', 'about 4.5 hours'],
-      ['Monday, about 01:00', 'UNIQLO (its own website) and every brand on Central Online are read. The list is rebuilt, sorted into outfits and published.', 'about 6 minutes'],
+      ['Monday, about 01:00', 'UNIQLO, Levi\'s and Skechers (their own websites) and every brand on Central Online are read. The list is rebuilt, sorted into outfits and published.', 'about 6 minutes'],
     ],
     schedOtherTitle: 'Other times',
-    schedOther: `<p>The list is also rebuilt whenever the site itself is updated (new features or fixes). Those updates read UNIQLO and
+    schedOther: `<p>The list is also rebuilt whenever the site itself is updated (new features or fixes). Those updates read UNIQLO, Levi's, Skechers and
       Central Online again and reuse the latest Charles &amp; Keith read.</p>`,
     schedWhyTitle: 'Why weekly',
     schedWhy: `<p>Outfit Finder is free to run and reads each store gently. Checking once a week keeps the load on the brands' websites low.
@@ -197,7 +223,7 @@ export const STRINGS = {
     feedbackTitle: 'Feedback',
     creditsTitle: 'Credits',
     credits: [
-      'Product data: <a href="https://www.uniqlo.com/th/en/">UNIQLO Thailand</a> and <a href="https://www.charleskeith.co.th/th-en/">Charles &amp; Keith Thailand</a> (the brands\' own websites), and every other brand from <a href="https://www.central.co.th/en/">Central Online</a>, a third-party marketplace. Items from a brand\'s official website carry a check mark.',
+      'Product data: <a href="https://www.uniqlo.com/th/en/">UNIQLO</a>, <a href="https://www.levi.co.th/">Levi\'s</a>, <a href="https://www.skechers.co.th/">Skechers</a> and <a href="https://www.charleskeith.co.th/th-en/">Charles &amp; Keith</a> Thailand (the brands\' own websites), and every other brand from <a href="https://www.central.co.th/en/">Central Online</a>, a third-party marketplace. Items from a brand\'s official website carry a check mark.',
       'Built with <a href="https://nodejs.org">Node.js</a>, hosted on <a href="https://pages.github.com">GitHub Pages</a> and refreshed by <a href="https://github.com/features/actions">GitHub Actions</a>.',
       'Made with <a href="https://claude.com/claude-code">Claude Code</a>.',
     ],
@@ -223,12 +249,12 @@ export const STRINGS = {
       </ul>
 
       <h2>How it works</h2>
-      <p>Once a week (early Monday morning, Bangkok time) the list is rebuilt from scratch from each brand's Thai online store: the brand's own store for UNIQLO and Charles &amp; Keith,
-      and Central Online for all other brands (MUJI, Levi's, Nike, Lacoste and more). Central Online is Central Group's
+      <p>Once a week (early Monday morning, Bangkok time) the list is rebuilt from scratch from each brand's Thai online store: the brand's own store for UNIQLO, Levi's, Skechers and Charles &amp; Keith,
+      and Central Online for all other brands (MUJI, Nike, Lacoste and more). Central Online is Central Group's
       marketplace. It shows a seller's name for each product, but does not confirm whether that seller is the brand
       itself, so we don't either. Only items read from a brand's own official website get the check mark next to the brand
-      name (today: UNIQLO and Charles &amp; Keith); everything else says <em>via Central Online</em> (hover to see the seller named there). Levi's and Skechers also have their own Thai
-      websites, but those refuse automated readers, so they are read from Central Online. Charles &amp; Keith's website asks readers to wait 10 seconds between pages, which we do, so its sizes are not checked one by one: a Charles &amp; Keith item is listed when at least one size or colour is in stock. Only items that can be bought,
+      name (today: UNIQLO, Levi's, Skechers and Charles &amp; Keith); everything else says <em>via Central Online</em> (hover to see the seller named there).
+      Charles &amp; Keith's website asks readers to wait 10 seconds between pages, which we do, so its sizes are not checked one by one: a Charles &amp; Keith item is listed when at least one size or colour is in stock. Only items that can be bought,
       in at least one size, are kept. Items that UNIQLO sells only in its shops are marked <em>In stores only</em>.</p>
       <p>Central Online shows 20 products per category page, so for those brands we read every category
       (polos, chinos, running shoes…) and take the first 20 of each. Large categories are only partly covered.</p>
@@ -390,6 +416,32 @@ export const STRINGS = {
     aboutLink: 'เกี่ยวกับเราและพันธกิจ',
     sourcesLink: 'ข้อมูลมาจากไหน',
     schedLink: 'ตารางอัปเดตข้อมูล',
+    listSave: 'บันทึกลงรายการช้อปปิ้ง',
+    listSaved: 'บันทึกในรายการช้อปปิ้งแล้ว (แตะเพื่อนำออก)',
+    listLink: 'รายการช้อปปิ้ง',
+    listTitle: 'รายการช้อปปิ้ง',
+    listDescription: 'เสื้อผ้าที่คุณบันทึกไว้ จัดกลุ่มตามแบรนด์ เพื่อให้พนักงานดูหรือหาได้เร็วในร้าน',
+    listLede: 'สินค้าที่คุณบันทึกไว้ จัดกลุ่มตามแบรนด์ เมื่ออยู่ในร้าน ติ๊กสิ่งที่หยิบแล้ว หรือแตะ "แสดงให้พนักงาน" เพื่อดูแบบชัด ๆ ให้พนักงานหรือแคชเชียร์',
+    listEmpty: 'ยังไม่มีสินค้าที่บันทึกไว้ แตะรูปหัวใจบนสินค้าใดก็ได้เพื่อเพิ่มที่นี่',
+    listBrowse: 'ดูเสื้อผ้า',
+    listCount: '{n} ชิ้น',
+    listCount1: '1 ชิ้น',
+    listTotal: 'รวม',
+    listStaff: 'แสดงให้พนักงาน',
+    listStaffExit: 'กลับไปที่รายการของฉัน',
+    listStaffHint: 'รบกวนช่วยหาสินค้าเหล่านี้ให้หน่อย ขอบคุณมาก',
+    listClearGot: 'นำสินค้าที่ติ๊กแล้วออก',
+    listClear: 'ล้างรายการ',
+    listClearConfirm: 'นำสินค้าทั้งหมดออกจากรายการช้อปปิ้งหรือไม่',
+    listGot: 'หยิบแล้ว',
+    listRemove: 'นำออก',
+    listSize: 'ไซซ์',
+    listColour: 'สี',
+    listChoose: 'เลือก',
+    listGone: 'สินค้าหมดในร้านออนไลน์แล้ว แต่หน้าร้านอาจยังมีอยู่',
+    listView: 'ดูออนไลน์',
+    listNote: 'ราคาและสต็อกมาจากร้านออนไลน์และตรวจสัปดาห์ละครั้ง สต็อกและราคาที่หน้าร้านอาจต่างกัน รายการนี้บันทึกไว้ในเบราว์เซอร์นี้เท่านั้น',
+    listAt: 'พบที่ {store}',
     schedTitle: 'ตารางอัปเดตข้อมูล',
     schedDescription: 'Outfit Finder อ่านข้อมูลจากแต่ละร้านและสร้างรายการเสื้อผ้าที่มีสต็อกในไทยใหม่เมื่อไร',
     schedLede: 'รายการทั้งหมดจะสร้างใหม่ตั้งแต่ต้นสัปดาห์ละครั้ง สินค้าที่หมดหรือเลิกขายจึงหายไป เวลาทั้งหมดเป็นเวลาไทย',
@@ -400,10 +452,10 @@ export const STRINGS = {
     schedCols: { when: 'เวลา (เวลาไทย)', what: 'สิ่งที่เกิดขึ้น', takes: 'ใช้เวลา' },
     schedRows: [
       ['วันอาทิตย์ 20:30 น.', 'อ่านข้อมูล Charles &amp; Keith จากเว็บไซต์ของแบรนด์เอง หน้าละ 10 วินาทีตามที่เว็บไซต์ขอ', 'ประมาณ 4.5 ชั่วโมง'],
-      ['วันจันทร์ ประมาณ 01:00 น.', 'อ่านข้อมูล UNIQLO (เว็บไซต์ของแบรนด์เอง) และทุกแบรนด์บน Central Online จากนั้นสร้างรายการใหม่ จัดเป็นชุด และเผยแพร่', 'ประมาณ 6 นาที'],
+      ['วันจันทร์ ประมาณ 01:00 น.', 'อ่านข้อมูล UNIQLO, Levi\'s และ Skechers (เว็บไซต์ของแบรนด์เอง) และทุกแบรนด์บน Central Online จากนั้นสร้างรายการใหม่ จัดเป็นชุด และเผยแพร่', 'ประมาณ 6 นาที'],
     ],
     schedOtherTitle: 'เวลาอื่น ๆ',
-    schedOther: `<p>รายการจะสร้างใหม่ทุกครั้งที่ตัวเว็บไซต์มีการอัปเดต (ฟีเจอร์ใหม่หรือการแก้ไข) โดยอ่าน UNIQLO และ Central Online ใหม่
+    schedOther: `<p>รายการจะสร้างใหม่ทุกครั้งที่ตัวเว็บไซต์มีการอัปเดต (ฟีเจอร์ใหม่หรือการแก้ไข) โดยอ่าน UNIQLO, Levi's, Skechers และ Central Online ใหม่
       และใช้ข้อมูล Charles &amp; Keith ที่อ่านไว้ล่าสุด</p>`,
     schedWhyTitle: 'ทำไมอัปเดตสัปดาห์ละครั้ง',
     schedWhy: `<p>Outfit Finder ใช้งานได้ฟรีและอ่านข้อมูลจากแต่ละร้านอย่างเบามือ การตรวจสัปดาห์ละครั้งช่วยลดภาระของเว็บไซต์แบรนด์
@@ -445,7 +497,7 @@ export const STRINGS = {
     feedbackTitle: 'ติชม',
     creditsTitle: 'เครดิต',
     credits: [
-      'ข้อมูลสินค้า: <a href="https://www.uniqlo.com/th/th/">UNIQLO ประเทศไทย</a> และ <a href="https://www.charleskeith.co.th/th/">Charles &amp; Keith ประเทศไทย</a> (เว็บไซต์ของแบรนด์เอง) และแบรนด์อื่นทั้งหมดจาก <a href="https://www.central.co.th/th/">Central Online</a> มาร์เก็ตเพลสของบุคคลที่สาม สินค้าจากเว็บไซต์ทางการของแบรนด์มีเครื่องหมายถูก',
+      'ข้อมูลสินค้า: <a href="https://www.uniqlo.com/th/th/">UNIQLO</a>, <a href="https://www.levi.co.th/">Levi\'s</a>, <a href="https://www.skechers.co.th/">Skechers</a> และ <a href="https://www.charleskeith.co.th/th/">Charles &amp; Keith</a> ประเทศไทย (เว็บไซต์ของแบรนด์เอง) และแบรนด์อื่นทั้งหมดจาก <a href="https://www.central.co.th/th/">Central Online</a> มาร์เก็ตเพลสของบุคคลที่สาม สินค้าจากเว็บไซต์ทางการของแบรนด์มีเครื่องหมายถูก',
       'สร้างด้วย <a href="https://nodejs.org">Node.js</a> โฮสต์บน <a href="https://pages.github.com">GitHub Pages</a> และอัปเดตด้วย <a href="https://github.com/features/actions">GitHub Actions</a>',
       'สร้างโดยใช้ <a href="https://claude.com/claude-code">Claude Code</a>',
     ],
@@ -470,11 +522,11 @@ export const STRINGS = {
       </ul>
 
       <h2>ทำงานอย่างไร</h2>
-      <p>สัปดาห์ละครั้ง (เช้ามืดวันจันทร์ เวลาไทย) รายการจะสร้างใหม่ทั้งหมดจากร้านออนไลน์ในไทยของแต่ละแบรนด์ ได้แก่ร้านออนไลน์ของ UNIQLO และ Charles &amp; Keith เอง
-      และ Central Online สำหรับแบรนด์อื่นทั้งหมด (MUJI, Levi's, Nike, Lacoste และอื่น ๆ) Central Online เป็นมาร์เก็ตเพลสของ Central Group
+      <p>สัปดาห์ละครั้ง (เช้ามืดวันจันทร์ เวลาไทย) รายการจะสร้างใหม่ทั้งหมดจากร้านออนไลน์ในไทยของแต่ละแบรนด์ ได้แก่ร้านออนไลน์ของ UNIQLO, Levi's, Skechers และ Charles &amp; Keith เอง
+      และ Central Online สำหรับแบรนด์อื่นทั้งหมด (MUJI, Nike, Lacoste และอื่น ๆ) Central Online เป็นมาร์เก็ตเพลสของ Central Group
       ซึ่งแสดงชื่อผู้ขายของสินค้าแต่ละชิ้น แต่ไม่ได้ยืนยันว่าผู้ขายนั้นคือแบรนด์เอง เราจึงไม่ยืนยันเช่นกัน
-      เฉพาะสินค้าที่อ่านจากเว็บไซต์ทางการของแบรนด์เท่านั้นที่มีเครื่องหมายถูกหลังชื่อแบรนด์ (ตอนนี้คือ UNIQLO และ Charles &amp; Keith) สินค้าอื่นจะมีข้อความ <em>ผ่าน Central Online</em> (ชี้เพื่อดูชื่อผู้ขาย)
-      Levi's และ Skechers มีเว็บไซต์ในไทยของตัวเองด้วย แต่ไม่อนุญาตให้โปรแกรมอัตโนมัติอ่านข้อมูล จึงอ่านจาก Central Online แทน เว็บไซต์ของ Charles &amp; Keith ขอให้รอ 10 วินาทีระหว่างแต่ละหน้า ซึ่งเราทำตาม จึงไม่ได้ตรวจสต็อกทีละไซซ์ สินค้า Charles &amp; Keith จะแสดงเมื่อมีของอย่างน้อยหนึ่งไซซ์ ส่วนแบรนด์อื่นเก็บเฉพาะสินค้าที่ซื้อได้อย่างน้อยหนึ่งไซซ์
+      เฉพาะสินค้าที่อ่านจากเว็บไซต์ทางการของแบรนด์เท่านั้นที่มีเครื่องหมายถูกหลังชื่อแบรนด์ (ตอนนี้คือ UNIQLO, Levi's, Skechers และ Charles &amp; Keith) สินค้าอื่นจะมีข้อความ <em>ผ่าน Central Online</em> (ชี้เพื่อดูชื่อผู้ขาย)
+      เว็บไซต์ของ Charles &amp; Keith ขอให้รอ 10 วินาทีระหว่างแต่ละหน้า ซึ่งเราทำตาม จึงไม่ได้ตรวจสต็อกทีละไซซ์ สินค้า Charles &amp; Keith จะแสดงเมื่อมีของอย่างน้อยหนึ่งไซซ์ ส่วนแบรนด์อื่นเก็บเฉพาะสินค้าที่ซื้อได้อย่างน้อยหนึ่งไซซ์
       สินค้าที่ UNIQLO ขายเฉพาะที่หน้าร้านจะมีป้าย <em>เฉพาะหน้าร้าน</em></p>
       <p>Central Online แสดงสินค้าหน้าละ 20 ชิ้นต่อหมวด เราจึงอ่านทุกหมวดย่อยของแบรนด์ (โปโล ชิโน่ รองเท้าวิ่ง…)
       และเก็บ 20 ชิ้นแรกของแต่ละหมวด หมวดที่มีสินค้ามากจึงอาจแสดงไม่ครบ</p>

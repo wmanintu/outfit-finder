@@ -7,6 +7,8 @@
 // It is a rough guide set here by hand, not taken from the stores.
 //
 // source: 'uniqlo'  -> Uniqlo Thailand's own online store
+// source: 'shopify' -> the brand's own Shopify store at `site`; `kind` picks
+//                      how its categories are read (src/sources/shopify.mjs).
 // source: 'charleskeith' -> Charles & Keith Thailand's own online store. Read
 //                      slowly (robots.txt asks for 10 s between pages), so it
 //                      is `slow`: fetched by its own weekly workflow, not by
@@ -32,11 +34,15 @@ export const TIERS = ['budget', 'mid', 'premium'];
 // Central Online is a marketplace: it names a seller per product but does not
 // say whether the seller is the brand itself, so nothing from it is verified.
 //
-// Levi's (levi.co.th) and Skechers (skechers.co.th) have their own Thai stores
-// too, but they refuse automated readers (HTTP 429 for scripts), so they are
-// read from Central Online.
+// Levi's (levi.co.th) and Skechers (skechers.co.th) are read from their own
+// stores. An earlier, faster reader that posed as a browser was refused
+// there (HTTP 429); the current one is slow and names itself, and is allowed.
+// The Sources page (src/source-notes.mjs) says, per brand, why a brand's own
+// site is or is not used.
 export const STORES = {
   uniqlo: { name: 'uniqlo.com/th', official: true, host: 'www.uniqlo.com', url: 'https://www.uniqlo.com/th/' },
+  levis: { name: 'levi.co.th', official: true, host: 'www.levi.co.th', url: 'https://www.levi.co.th/' },
+  skechers: { name: 'skechers.co.th', official: true, host: 'www.skechers.co.th', url: 'https://www.skechers.co.th/' },
   charleskeith: { name: 'charleskeith.co.th', official: true, host: 'www.charleskeith.co.th', url: 'https://www.charleskeith.co.th/th-en/' },
   // A marketplace; the seller's name is kept per product, as shown there.
   central: { name: 'Central Online', official: false, url: 'https://www.central.co.th/' },
@@ -52,9 +58,9 @@ export const BRANDS = [
 
   // Mid-range
   { id: 'muji', name: 'MUJI', tier: 'mid', source: 'central', paths: ['muji/men', 'muji/women', 'muji/fashion-accessories'] },
-  { id: 'levis', name: "LEVI'S", tier: 'mid', source: 'central', paths: ['levis/men', 'levis/women', 'levis/fashion-accessories'] },
+  { id: 'levis', name: "LEVI'S", tier: 'mid', source: 'shopify', store: 'levis', kind: 'levis', site: 'https://www.levi.co.th' },
   { id: 'g2000', name: 'G2000', tier: 'mid', source: 'central', paths: ['g2000/men/clothing', 'g2000/women/clothing'] },
-  { id: 'skechers', name: 'SKECHERS', tier: 'mid', source: 'central', paths: ['skechers/men', 'skechers/women'] },
+  { id: 'skechers', name: 'SKECHERS', tier: 'mid', source: 'shopify', store: 'skechers', kind: 'skechers', site: 'https://www.skechers.co.th' },
   { id: 'anello', name: 'ANELLO', tier: 'mid', source: 'central', paths: ['anello'] },
   { id: 'charles-keith', name: 'CHARLES & KEITH', tier: 'mid', source: 'charleskeith', slow: true },
   // Sportswear

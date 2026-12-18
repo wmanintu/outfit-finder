@@ -1,5 +1,6 @@
 import { t } from './i18n.js';
 import { CHECK_SVG, areaOf, cardHTML, esc, sameSize, setStores } from './render.js';
+import { loadList, toggleSaved } from './list.js';
 import { GENDERS, load, loadPrefs, loadSession, renderSizesTable, store, storeSession } from './prefs.js';
 
 const lang = document.documentElement.lang === 'th' ? 'th' : 'en';
@@ -257,13 +258,34 @@ function renderSizesButton() {
   $('only-mine-label').hidden = n === 0;
 }
 
+// Saved items (the shopping list). The heart on a card adds or removes it.
+let savedIds = new Set(loadList().map((e) => e.id));
+const refreshSaved = () => {
+  savedIds = new Set(loadList().map((e) => e.id));
+  for (const b of document.querySelectorAll('#grid .save')) {
+    const on = savedIds.has(b.dataset.id);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.title = b.ariaLabel = t(lang, on ? 'listSaved' : 'listSave');
+  }
+};
+window.addEventListener('storage', (e) => e.key === 'outfit-list' && refreshSaved());
+$('grid').addEventListener('click', (e) => {
+  const b = e.target.closest('.save');
+  if (!b) return;
+  const item = data?.items.find((i) => i.id === b.dataset.id);
+  if (!item) return;
+  const mine = mySize(item);
+  toggleSaved(item, item.sizes.find((z) => mine && sameSize(z, mine, areaOf(item))) ?? '');
+  refreshSaved();
+});
+
 function render() {
   const list = filtered();
   $('count').textContent = list.length === 1 ? t(lang, 'count1') : t(lang, 'count', { n: list.length });
   $('empty').hidden = list.length > 0;
   $('grid').innerHTML = list
     .slice(0, shown)
-    .map((i) => cardHTML(i, lang, mySize(i), state.gender))
+    .map((i) => cardHTML(i, lang, mySize(i), state.gender, savedIds.has(i.id)))
     .join('');
   if (list.length > shown) {
     const li = document.createElement('li');
