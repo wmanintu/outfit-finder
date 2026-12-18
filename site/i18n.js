@@ -9,7 +9,7 @@ export const STRINGS = {
     siteName: 'Outfit Finder',
     title: 'Outfit Finder · Clothes in stock in Thailand',
     description:
-      "Men's and women's clothes in stock in Thailand for work, weekends, formal events, sport, the beach, the rainy season, cold-weather trips, funerals and sleep, plus shoes, bags and wallets, from budget to premium brands (UNIQLO, MUJI, Levi's, Nike, Lacoste and more) that you can buy in Thailand right now, with sizes in stock. Updated every 6 hours.",
+      "Men's and women's clothes in stock in Thailand for work, casual days, formal events, sport, the beach, the rainy season, cold-weather trips, funerals and sleep, plus shoes, bags and wallets, from budget to premium brands (UNIQLO, MUJI, Levi's, Nike, Lacoste and more) that you can buy in Thailand right now, with sizes in stock. Updated every week.",
     tagline: 'Clothes you can buy in Thailand right now.',
     otherLang: 'ภาษาไทย',
     themeDark: 'Switch to dark mode',
@@ -21,7 +21,7 @@ export const STRINGS = {
       allOutfits: 'All clothes',
       allAccessories: 'All accessories',
       work: 'Work',
-      weekend: 'Weekend',
+      weekend: 'Casual',
       formal: 'Formal & events',
       sport: 'Sport',
       beach: 'Beach & resort',
@@ -137,7 +137,7 @@ export const STRINGS = {
     areas: { tops: 'Tops', bottoms: 'Bottoms', waist: 'Waist', shoes: 'Shoes' },
     waistOption: '{in} in ({cm} cm)',
     footNote:
-      "A read-only list: no accounts, cart or payments. Prices and stock come from each brand's Thai online store and are checked every 6 hours; anything sold out drops off at the next check. Not affiliated with any brand.",
+      "A read-only list: no accounts, cart or payments. Prices and stock come from each brand's Thai online store and are checked once a week, so an item may sell out before the next check: the store's page always has the latest stock. Not affiliated with any brand.",
     aboutLink: 'About & mission',
     prefsTitle: 'Preferences',
     prefsEdit: 'Edit defaults',
@@ -184,7 +184,7 @@ export const STRINGS = {
       </ul>
 
       <h2>How it works</h2>
-      <p>Every 6 hours the list is rebuilt from scratch from each brand's Thai online store: UNIQLO's own store,
+      <p>Once a week (Monday night, Bangkok time) the list is rebuilt from scratch from each brand's Thai online store: UNIQLO's own store,
       and Central Online for all other brands (MUJI, Levi's, Nike, Lacoste and more). Central Online is Central Group's
       marketplace. It shows a seller's name for each product, but does not confirm whether that seller is the brand
       itself, so we don't either. Only items read from a brand's own official website get the check mark next to the brand
@@ -196,7 +196,7 @@ export const STRINGS = {
 
       <h2>Occasions</h2>
       <p>Each item is sorted by the store's own category and its name. A piece can fit more than one occasion:
-      a linen shirt works at the beach and at the weekend.</p>
+      a linen shirt works at the beach and as everyday casual wear.</p>
       <ul>
         <li><strong>Formal & events</strong>: suits, blazers, dress shirts and dressy pieces for weddings, ceremonies and dinners.</li>
         <li><strong>Beach & resort</strong>: linen, resort shirts, swimwear.</li>
@@ -210,7 +210,7 @@ export const STRINGS = {
       <p>Brands are grouped by their usual price in Thailand: <strong>฿ Budget</strong> (most clothes under about ฿1,000),
       <strong>฿฿ Mid-range</strong> (about ฿1,000–3,000) and <strong>฿฿฿ Premium</strong> (above about ฿3,000).
       This is our own rough guide, not something the brands say; use the price filter for an exact limit.</p>
-      <p>Brand websites change without notice, so now and then a brand may be missing for a few hours. If a refresh
+      <p>Brand websites change without notice, so now and then a brand may be missing until the next weekly check. If a refresh
       fails, the previous list stays up and the page tells you when it was last checked.</p>`,
   },
 
@@ -219,7 +219,7 @@ export const STRINGS = {
     siteName: 'Outfit Finder',
     title: 'Outfit Finder · เสื้อผ้าที่มีของจริงในไทย',
     description:
-      'เสื้อผ้าผู้ชายและผู้หญิงที่มีของในไทย สำหรับใส่ทำงาน วันหยุด ออกงาน เล่นกีฬา ไปทะเล หน้าฝน เที่ยวเมืองหนาว ไปงานศพ และชุดนอน พร้อมรองเท้า กระเป๋า และกระเป๋าสตางค์ จากแบรนด์ราคาประหยัดถึงพรีเมียม (UNIQLO, MUJI, Levi\'s, Nike, Lacoste และอื่น ๆ) ที่ซื้อได้จริงในไทยตอนนี้ พร้อมไซซ์ที่มีสต็อก อัปเดตทุก 6 ชั่วโมง',
+      'เสื้อผ้าผู้ชายและผู้หญิงที่มีของในไทย สำหรับใส่ทำงาน ใส่ลำลอง ออกงาน เล่นกีฬา ไปทะเล หน้าฝน เที่ยวเมืองหนาว ไปงานศพ และชุดนอน พร้อมรองเท้า กระเป๋า และกระเป๋าสตางค์ จากแบรนด์ราคาประหยัดถึงพรีเมียม (UNIQLO, MUJI, Levi\'s, Nike, Lacoste และอื่น ๆ) ที่ซื้อได้จริงในไทยตอนนี้ พร้อมไซซ์ที่มีสต็อก อัปเดตทุกสัปดาห์',
     tagline: 'เสื้อผ้าที่ซื้อได้จริงในไทย ตอนนี้',
     otherLang: 'English',
     themeDark: 'เปลี่ยนเป็นโหมดมืด',
@@ -231,7 +231,7 @@ export const STRINGS = {
       allOutfits: 'เสื้อผ้าทั้งหมด',
       allAccessories: 'แอคเซสซอรี่ทั้งหมด',
       work: 'ใส่ทำงาน',
-      weekend: 'วันหยุด',
+      weekend: 'ลำลอง',
       formal: 'ออกงานและพิธีการ',
       sport: 'กีฬา',
       beach: 'ทะเลและรีสอร์ต',
@@ -347,7 +347,7 @@ export const STRINGS = {
     areas: { tops: 'เสื้อ', bottoms: 'กางเกง/กระโปรง', waist: 'รอบเอว', shoes: 'รองเท้า' },
     waistOption: '{in} นิ้ว ({cm} ซม.)',
     footNote:
-      'รายการนี้ใช้ดูอย่างเดียว ไม่มีบัญชี ตะกร้า หรือการชำระเงิน ราคาและสต็อกมาจากร้านออนไลน์ในไทยของแต่ละแบรนด์ ตรวจทุก 6 ชั่วโมง สินค้าที่หมดจะหายไปในการตรวจครั้งถัดไป ไม่มีส่วนเกี่ยวข้องกับแบรนด์ใด',
+      'รายการนี้ใช้ดูอย่างเดียว ไม่มีบัญชี ตะกร้า หรือการชำระเงิน ราคาและสต็อกมาจากร้านออนไลน์ในไทยของแต่ละแบรนด์ ตรวจสัปดาห์ละครั้ง สินค้าอาจหมดก่อนการตรวจครั้งถัดไป สต็อกล่าสุดดูได้ที่หน้าร้านของแบรนด์ ไม่มีส่วนเกี่ยวข้องกับแบรนด์ใด',
     aboutLink: 'เกี่ยวกับเราและพันธกิจ',
     prefsTitle: 'การตั้งค่า',
     prefsEdit: 'แก้ค่าเริ่มต้น',
@@ -393,7 +393,7 @@ export const STRINGS = {
       </ul>
 
       <h2>ทำงานอย่างไร</h2>
-      <p>ทุก 6 ชั่วโมง รายการจะสร้างใหม่ทั้งหมดจากร้านออนไลน์ในไทยของแต่ละแบรนด์ ได้แก่ร้านออนไลน์ของ UNIQLO
+      <p>สัปดาห์ละครั้ง (คืนวันจันทร์ เวลาไทย) รายการจะสร้างใหม่ทั้งหมดจากร้านออนไลน์ในไทยของแต่ละแบรนด์ ได้แก่ร้านออนไลน์ของ UNIQLO
       และ Central Online สำหรับแบรนด์อื่นทั้งหมด (MUJI, Levi's, Nike, Lacoste และอื่น ๆ) Central Online เป็นมาร์เก็ตเพลสของ Central Group
       ซึ่งแสดงชื่อผู้ขายของสินค้าแต่ละชิ้น แต่ไม่ได้ยืนยันว่าผู้ขายนั้นคือแบรนด์เอง เราจึงไม่ยืนยันเช่นกัน
       เฉพาะสินค้าที่อ่านจากเว็บไซต์ทางการของแบรนด์เท่านั้นที่มีเครื่องหมายถูกหลังชื่อแบรนด์ (ตอนนี้คือ UNIQLO) สินค้าอื่นจะมีข้อความ <em>ผ่าน Central Online</em> (ชี้เพื่อดูชื่อผู้ขาย)
@@ -404,7 +404,7 @@ export const STRINGS = {
 
       <h2>โอกาสการใส่</h2>
       <p>สินค้าแต่ละชิ้นจัดกลุ่มตามหมวดหมู่ของร้านและชื่อสินค้า ชิ้นเดียวอาจเหมาะกับหลายโอกาส
-      เช่น เสื้อเชิ้ตลินินใส่ได้ทั้งไปทะเลและวันหยุด</p>
+      เช่น เสื้อเชิ้ตลินินใส่ได้ทั้งไปทะเลและใส่ลำลอง</p>
       <ul>
         <li><strong>ออกงานและพิธีการ</strong> สูท เบลเซอร์ เชิ้ตทางการ และชุดสุภาพ สำหรับงานแต่ง งานพิธี และงานเลี้ยง</li>
         <li><strong>ทะเลและรีสอร์ต</strong> ผ้าลินิน เสื้อเชิ้ตรีสอร์ต ชุดว่ายน้ำ</li>
@@ -418,7 +418,7 @@ export const STRINGS = {
       <p>แบรนด์ถูกจัดกลุ่มตามราคาปกติในไทย: <strong>฿ ประหยัด</strong> (เสื้อผ้าส่วนใหญ่ต่ำกว่าประมาณ ฿1,000)
       <strong>฿฿ ระดับกลาง</strong> (ประมาณ ฿1,000–3,000) และ <strong>฿฿฿ พรีเมียม</strong> (สูงกว่าประมาณ ฿3,000)
       เป็นการประมาณของเราเอง ไม่ใช่ข้อมูลจากแบรนด์ หากต้องการจำกัดราคาแน่นอนให้ใช้ตัวกรองราคา</p>
-      <p>เว็บไซต์ของแบรนด์อาจเปลี่ยนแปลงโดยไม่แจ้งล่วงหน้า บางครั้งบางแบรนด์จึงอาจหายไปสักสองสามชั่วโมง
+      <p>เว็บไซต์ของแบรนด์อาจเปลี่ยนแปลงโดยไม่แจ้งล่วงหน้า บางครั้งบางแบรนด์จึงอาจหายไปจนถึงการตรวจรอบสัปดาห์ถัดไป
       หากการอัปเดตล้มเหลว รายการเดิมจะยังแสดงอยู่ และหน้าเว็บจะบอกว่าตรวจล่าสุดเมื่อไร</p>`,
   },
 };

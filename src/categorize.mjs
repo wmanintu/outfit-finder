@@ -3,7 +3,7 @@
 // wallets and belts are accessories, not outfits. Products that fit none of
 // them (socks, hats, umbrellas...) are dropped.
 //
-// Work, Weekend, Sport and Sleep are the everyday outfits: every piece of
+// Work, Casual (id 'weekend'), Sport and Sleep are the everyday outfits: every piece of
 // clothing gets at least one. The occasions (Formal, Beach, Rainy season,
 // Cold-weather trip, Funeral) are added on top by occasionsOf(), from the
 // product name, its store category, its piece and its colour.

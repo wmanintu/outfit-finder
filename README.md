@@ -6,7 +6,7 @@ to the brand's own Thai store.
 
 Pick **Men**, **Women** or **All** (unisex items show in both), then
 **Clothes** or **Accessories**. Clothes are sorted by occasion: **Work**,
-**Weekend**, **Formal & events**, **Sport**, **Beach & resort**, **Rainy
+**Casual**, **Formal & events**, **Sport**, **Beach & resort**, **Rainy
 season**, **Cold-weather trips**, **Funerals** (plain black) and **Sleep &
 lounge**. Accessories are **Shoes**, **Bags**, **Wallets** and **Belts**. The
 occasions on top of the everyday ones come from `occasionsOf()` in
@@ -130,5 +130,5 @@ repository variable `CF_BEACON_TOKEN`.
 1. Create a GitHub repository and push this folder to its `main` branch.
 2. **Settings → Pages → Build and deployment → Source:** choose **GitHub Actions**.
 3. The workflow in `.github/workflows/update.yml` runs on every push and
-   every 6 hours, and can be run by hand from the **Actions** tab. It fetches
+   once a week (Monday 01:00 Bangkok time), and can be run by hand from the **Actions** tab. It fetches
    the products, builds `dist/` and publishes it.

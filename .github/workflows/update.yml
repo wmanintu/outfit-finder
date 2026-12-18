@@ -1,12 +1,12 @@
 name: Refresh products and publish
 
-# Every 6 hours (Bangkok time 01:00, 07:00, 13:00, 19:00), on every push to
-# main, and on demand from the Actions tab. Each run rebuilds the product list
+# Once a week (Monday 01:00 Bangkok time), on every push to main, and on
+# demand from the Actions tab. Each run rebuilds the product list
 # from scratch, so sold-out and discontinued items drop off. If any brand
 # fails, nothing is published and the previous list stays live.
 on:
   schedule:
-    - cron: '0 0,6,12,18 * * *'
+    - cron: '0 18 * * 0' # Sunday 18:00 UTC = Monday 01:00 in Bangkok
   push:
     branches: [main]
   workflow_dispatch:

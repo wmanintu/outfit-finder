@@ -445,7 +445,8 @@ async function main() {
   if (!['', 'official', 'third-party'].includes(state.seller)) state.seller = '';
   if (!(data.sports ?? []).includes(state.sport)) state.sport = '';
 
-  const old = Date.now() - new Date(data.updatedAt) > 36 * 3600 * 1000;
+  // Refreshed weekly: warn once a check is clearly overdue (over 9 days old).
+  const old = Date.now() - new Date(data.updatedAt) > 9 * 24 * 3600 * 1000;
   $('status').innerHTML =
     esc(t(lang, 'status', { n: data.items.length, ago: ago(data.updatedAt) })) +
     (old ? ` · <strong>${esc(t(lang, 'stale'))}</strong>` : '') +
