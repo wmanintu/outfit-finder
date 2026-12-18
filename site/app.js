@@ -79,6 +79,11 @@ function filtered({ ignoreGroup = false, ignorePiece = false } = {}) {
       words.every((w) => i._text.includes(w)),
   );
   const off = (i) => 1 - i.price / i.fullPrice;
+  // Store order: follow each brand's own men's or women's listing.
+  if (!state.sort && state.gender !== 'all') {
+    const pos = (i) => i.rank?.[state.gender] ?? 1e6;
+    list = [...list].sort((a, b) => pos(a) - pos(b));
+  }
   if (state.sort === 'price-asc') list = [...list].sort((a, b) => a.price - b.price);
   if (state.sort === 'price-desc') list = [...list].sort((a, b) => b.price - a.price);
   if (state.sort === 'deal') list = [...list].sort((a, b) => off(b) - off(a));
@@ -211,7 +216,7 @@ function render() {
   $('empty').hidden = list.length > 0;
   $('grid').innerHTML = list
     .slice(0, shown)
-    .map((i) => cardHTML(i, lang, mySize(i)))
+    .map((i) => cardHTML(i, lang, mySize(i), state.gender))
     .join('');
   if (list.length > shown) {
     const li = document.createElement('li');

@@ -12,13 +12,16 @@ const SKIP =
   /\b(sock|socks|boxer|briefs?|trunks|underwear|innerwear|tank top|camisole|hat|cap|beanie|bucket|umbrella|gloves?|sunglasses|scarf|stole|muffler|mask|hanger|storage bag|jewelry|makeup|cosmetic|gift bag|reusable bag|laundry|shoe ?horn|insole|shoe care|toiletry|pen case|bra|bras|bralette|bra top|lingerie|panties|shorts? innerwear|kids?|baby|maternity)\b/i;
 
 // Never wanted, even when the name also says "bag" or "shoes".
-const NEVER = /\b(storage bag|gift bag|reusable bag|jewelry|makeup|cosmetic|shoe ?horn|shoe care|insole)\b/i;
+const NEVER =
+  /\b(storage bag|gift bag|reusable bag|jewelry|makeup|cosmetic|shoe ?horn|shoe care|insole|sorting case|hanging case|organi[sz]er|case removal)\b/i;
 
 export function categorize(item) {
   const name = cleanName(item);
   const text = `${name} ${item.category.toLowerCase()}`;
 
   if (has(text, NEVER)) return [];
+  // HEATTECH leggings are thermal innerwear.
+  if (has(name, /\bheattech\b/) && has(name, /\bleggings\b/)) return [];
   if (has(text, SKIP) && !has(name, /\b(sneakers?|shoes?|bag|backpack|wallet)\b/)) return [];
 
   if (has(text, /\b(wallet|card ?case|card ?holder|coin ?case|coin purse|passport case|money clip)\b/)) return ['wallets'];
@@ -35,7 +38,7 @@ export function categorize(item) {
 
   const groups = new Set();
   const work =
-    /\b(blazer|suit|tailored|smart|slacks|chinos?|trousers|pleated|dress shirt|oxford|broadcloth|easy ?care|non-?iron|wrinkle|poplin|cardigan|knit polo|polo|merino|cashmere|wool|cotton linen|linen blend|ankle pants|tapered pants|business|office|formal|coat|turtleneck|mock neck|v neck sweater|crew neck sweater|sweater|blouse|pencil skirt|midi skirt|pleated skirt|shirt dress|tuck|culottes|wide pants|straight pants)\b/;
+    /\b(blazer|suit|tailored|smart|slacks|chinos?|trousers|pleated|dress shirt|oxford|broadcloth|easy ?care|non[- ]?iron|wrinkle|miracle air|poplin|cardigan|knit polo|polo|merino|cashmere|wool|cotton linen|linen blend|ankle pants|tapered pants|business|office|formal|coat|turtleneck|mock neck|v neck sweater|crew neck sweater|sweater|blouse|pencil skirt|midi skirt|pleated skirt|shirt dress|tuck|culottes|wide pants|straight pants)\b/;
   const weekend =
     /\b(t-?shirts?|tees?|jeans|denim|shorts|hoodie|sweat|sweatshirt|fleece|parka|cargo|jogger|easy pants|overshirt|flannel|graphic|ut\b|utility|blouson|puff|down|windproof|track|sports?|dry-ex|ultra stretch|polo|knit|cardigan|sweater|linen|chino|jacket|shirt|dress|skirt|culottes|camisole|bra top|tank|leggings|top)\b/;
 
@@ -44,7 +47,7 @@ export function categorize(item) {
   if (has(name, work)) groups.add('work');
   if (has(text, weekend)) groups.add('weekend');
   // Plain t-shirts and sweats are never office wear, even if "smart" or "wool".
-  if (has(name, /\b(t-?shirt|tee|hoodie|sweatshirt|sweatpants|shorts|jeans|cargo|flannel|rugger|graphic|printed|hawaiian|open collar|camp collar|jogger|sweat)\b/)) groups.delete('work');
+  if (has(name, /\b(t-?shirt|tee|hoodie|sweatshirt|sweatpants|shorts|jeans|cargo|flannel|rugger|graphic|printed|hawaiian|open collar|camp collar|jogger|sweat|fleece|active|denim|leggings)\b/)) groups.delete('work');
   // A plain dress shirt is office wear; a shirt that is only "shirt" leans both ways.
   if (groups.size === 0 && has(text, /\b(shirt|pants|jacket|top|bottoms|outerwear|knitwear|dress|skirt)\b/)) groups.add('weekend');
   return [...groups];
@@ -63,18 +66,21 @@ const PIECES = [
   ['Other bags', /\b(bags?|pouch|briefcase|boston)\b/],
   ['Pyjamas', /\b(pyjamas?|pajamas?|sleep|sleepwear|nightwear|lounge set|nightgown)\b/],
   ['Belts', /\bbelts?\b/],
-  ['Jackets & coats', /\b(jackets?|coats?|blazers?|parkas?|blousons?|vests?|gilet|coverall|down|pufftech)\b/],
+  // A knitted vest is a sweater, not a jacket.
+  ['Knitwear', /\b(crew neck|v neck|sweater|knit|knitted) vest\b/],
+  ['Jackets & coats', /\b(jackets?|coats?|blazers?|parkas?|blousons?|vests?|gilet|coverall|puffer|pufftech)\b/],
   ['Dresses', /\b(dress|dresses|jumpsuit|jumper skirt|overall)\b/],
   ['Skirts', /\b(skirts?|skort)\b/],
+  // Bottoms before tops, so "Sweat Pants" are pants and "Sweat Shorts" are shorts.
+  ['Shorts', /\b(shorts|jorts)\b/],
+  ['Jeans', /\b(jeans|denim pants)\b/],
+  ['Pants', /\b(pants|trousers|chinos?|slacks|joggers?|sweatpants|leggings|culottes?)\b/],
   ['Knitwear', /\b(sweaters?|cardigans?|knitwear|jumper)\b/],
   ['T-shirts', /\b(t-?shirts?|tees?|henley)\b/],
   ['Hoodies & sweats', /\b(hoodies?|sweatshirts?|sweat|fleece|pullover)\b/],
   ['Polos', /\bpolo\b/],
   ['Blouses', /\bblouses?\b/],
   ['Shirts', /\b(shirts?|overshirt)\b/],
-  ['Shorts', /\b(shorts|jorts)\b/],
-  ['Jeans', /\b(jeans|denim pants)\b/],
-  ['Pants', /\b(pants|trousers|chinos?|slacks|joggers?|sweatpants|leggings|culottes?)\b/],
   ['Tops', /\b(tops?|camisole|tank|bra top)\b/],
 ];
 
@@ -86,4 +92,16 @@ export function pieceType(item) {
   return 'Other';
 }
 
-export const PIECE_ORDER = [...PIECES.map(([label]) => label), 'Other'];
+// Order of the piece filters on the page: tops, bottoms, then the rest.
+export const PIECE_ORDER = [
+  'Shirts', 'Polos', 'T-shirts', 'Blouses', 'Tops', 'Knitwear', 'Hoodies & sweats', 'Jackets & coats',
+  'Pants', 'Jeans', 'Shorts', 'Skirts', 'Dresses', 'Pyjamas', 'Belts',
+  'Sneakers', 'Shoes', 'Backpacks', 'Shoulder bags', 'Totes', 'Other bags', 'Wallets', 'Other',
+];
+
+// Some stores tag skirts, culottes and the like as unisex (Uniqlo lists its
+// pleated culottes in the men's section). Count those as women's.
+const WOMENS_PIECE = /\b(skirts?|skort|culottes?|dress|dresses|blouses?|leggings|capri|camisole|bra top|bralette)\b/;
+export function fixGender(item) {
+  return item.gender === 'unisex' && WOMENS_PIECE.test(cleanName(item)) ? 'women' : item.gender;
+}

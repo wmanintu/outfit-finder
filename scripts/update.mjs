@@ -3,7 +3,7 @@
 // scratch each run, so anything sold out or discontinued simply drops out.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { BRANDS } from '../src/brands.mjs';
-import { categorize, pieceType, GROUPS, PIECE_ORDER } from '../src/categorize.mjs';
+import { categorize, fixGender, pieceType, GROUPS, PIECE_ORDER } from '../src/categorize.mjs';
 import { fetchUniqlo } from '../src/sources/uniqlo.mjs';
 import { fetchCentral } from '../src/sources/central.mjs';
 
@@ -20,7 +20,15 @@ for (const brand of BRANDS) {
   try {
     const raw = await SOURCES[brand.source](brand);
     const items = raw
-      .map((item) => ({ ...item, groups: categorize(item), type: pieceType(item) }))
+      .map((item) => {
+        const groups = categorize(item);
+        // Everything in Sleep & lounge is one kind of piece, even a pyjama top or pants.
+        const type = groups.includes('sleepwear') ? 'Pyjamas' : pieceType(item);
+        const gender = fixGender(item);
+        // Re-tagged as women's: use the photo on a woman.
+        const image = gender === 'women' && item.imageWomen ? item.imageWomen : item.image;
+        return { ...item, gender, image, groups, type };
+      })
       .filter((item) => item.groups.length > 0);
     if (items.length < MIN_ITEMS) throw new Error(`only ${items.length} items found`);
     out.items.push(...items);

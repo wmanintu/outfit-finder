@@ -61,8 +61,12 @@ async function listPath(path) {
 export async function fetchCentral(brand) {
   // One listing row is one size of a product; group sizes under their parent.
   const products = new Map();
+  const position = { men: 0, women: 0 };
   for (const path of brand.paths) {
+    const listedFor = /\/men\b/.test(path) ? ['men'] : /\/women\b/.test(path) ? ['women'] : ['men', 'women'];
     for (const h of await listPath(path)) {
+      const pos = {};
+      for (const g of listedFor) pos[g] = position[g]++;
       if (str(h.brand_name).toLowerCase() !== brand.name.toLowerCase()) continue;
       const genders = arr(h.gender_standardize_en);
       const cats = arr(h.categories_en);
@@ -99,10 +103,12 @@ export async function fetchCentral(brand) {
           storeOnly: false,
           category: cats.slice(1).join(' / '),
           rating: null,
+          rank: {},
           _inStock: false,
         };
         products.set(key, p);
       }
+      for (const [g, n] of Object.entries(pos)) p.rank[g] ??= n;
       const inStock = h.stock?.is_in_stock === true;
       if (inStock) {
         p._inStock = true;

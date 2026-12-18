@@ -74,36 +74,36 @@ async function sizesInStock(p) {
   return order.filter((c) => inStock.has(c)).map((c) => sizeName[c]);
 }
 
-// Unisex items often lead with a photo of the other gender; prefer one that
-// matches (a man for unisex items, since women's sections show women).
-function pickImage(images = {}, color, gender) {
-  const want = gender === 'women' ? 'Women' : 'Men';
-  const onMan = (img) => img?.model?.some((m) => m.modelGender === want);
+// A photo worn by a man or a woman ('Men' / 'Women'), or null if there is none.
+function photoOn(images = {}, color, who) {
+  const worn = (img) => img?.model?.some((m) => m.modelGender === who);
   const main = images.main ?? {};
-  if (onMan(main[color])) return main[color].image;
-  const anyMain = Object.values(main).find(onMan);
-  if (anyMain) return anyMain.image;
-  const sub = (images.sub ?? []).find(onMan);
-  if (sub) return sub.image;
-  return main[color]?.image ?? Object.values(main)[0]?.image;
+  if (worn(main[color])) return main[color].image;
+  return Object.values(main).find(worn)?.image ?? (images.sub ?? []).find(worn)?.image ?? null;
 }
+const anyPhoto = (images = {}, color) => images.main?.[color]?.image ?? Object.values(images.main ?? {})[0]?.image;
 
 export async function fetchUniqlo(brand) {
   const seen = new Map();
+  // Position in Uniqlo's own men's and women's listings, so each view can
+  // follow the store's order for that gender.
+  const position = { men: 0, women: 0 };
   for (const section of SECTIONS) for (const [classId, className] of Object.entries(section.classes)) {
     for (const p of await listClass(section.id, classId)) {
+      const pos = position[section.gender]++;
       // A product can sit in several classes (easy shorts are Bottoms and
       // Loungewear); remember them all.
       if (seen.has(p.productId)) {
         const e = seen.get(p.productId);
         if (!e.classNames.includes(className)) e.classNames.push(className);
-        if (e.gender !== section.gender) e.gender = 'unisex';
+        e.rank[section.gender] ??= pos;
         continue;
       }
       const flags = flagCodes(p);
       if (flags.includes('comingSoon') || p.representative?.sales === false) continue;
+      // Uniqlo's own tag. UNISEX items are listed in both its men's and women's sections.
       const gender = { MEN: 'men', WOMEN: 'women', UNISEX: 'unisex' }[p.genderCategory] ?? section.gender;
-      seen.set(p.productId, { p, gender, classNames: [className] });
+      seen.set(p.productId, { p, gender, classNames: [className], rank: { [section.gender]: pos } });
     }
   }
 
@@ -114,7 +114,7 @@ export async function fetchUniqlo(brand) {
       for (const p of await listClass(section.id, classId, 'th').catch(() => [])) nameTh.set(p.productId, p.name);
 
   const entries = [...seen.values()];
-  const items = await mapLimit(entries, 6, async ({ p, gender, classNames }) => {
+  const items = await mapLimit(entries, 6, async ({ p, gender, classNames, rank }) => {
     let sizes = [];
     let storeOnly = Boolean(p.storeStockOnly);
     if (!storeOnly) {
@@ -135,7 +135,11 @@ export async function fetchUniqlo(brand) {
       gender,
       url: `https://www.uniqlo.com/th/en/products/${p.productId}/${p.priceGroup}`,
       urlTh: `https://www.uniqlo.com/th/th/products/${p.productId}/${p.priceGroup}`,
-      image: pickImage(p.images, color, gender),
+      // Men's photo for the Men view, women's photo for the Women view.
+      image:
+        (gender === 'women' ? photoOn(p.images, color, 'Women') : photoOn(p.images, color, 'Men')) ?? anyPhoto(p.images, color),
+      imageWomen: gender === 'unisex' ? photoOn(p.images, color, 'Women') ?? undefined : undefined,
+      rank,
       price: promo ?? p.prices.base.value,
       fullPrice: p.prices.base.value,
       sizes,

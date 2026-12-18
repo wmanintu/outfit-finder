@@ -36,7 +36,8 @@ export const sameSize = (s, mine, area) =>
 export const nameOf = (item, lang) => (lang === 'th' && item.nameTh) || item.name;
 export const urlOf = (item, lang) => (lang === 'th' && item.urlTh) || item.url;
 
-export function cardHTML(item, lang, mine = '') {
+export function cardHTML(item, lang, mine = '', gender = 'all') {
+  const image = (gender === 'women' && item.imageWomen) || item.image;
   const sale = item.price < item.fullPrice;
   const pct = Math.round((1 - item.price / item.fullPrice) * 100);
   const area = areaOf(item);
@@ -47,12 +48,12 @@ export function cardHTML(item, lang, mine = '') {
     : '';
   return `<li class="card"><a href="${esc(urlOf(item, lang))}" target="_blank" rel="noopener">
       <div class="img">
-        ${item.image ? `<img src="${esc(item.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}
+        ${image ? `<img src="${esc(image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}
         ${sale ? `<span class="badge sale">−${pct}%</span>` : ''}
         ${item.storeOnly ? `<span class="badge store">${esc(t(lang, 'storeOnly'))}</span>` : ''}
       </div>
       <div class="info">
-        <p class="by">${esc(item.brand)}</p>
+        <p class="by">${esc(item.brand)}${item.gender === 'unisex' ? ` · <span class="unisex">${esc(t(lang, 'unisex'))}</span>` : ''}</p>
         <h2>${esc(nameOf(item, lang))}</h2>
         <p class="price">${baht(item.price)}${sale ? ` <s>${baht(item.fullPrice)}</s>` : ''}</p>
         ${sizes}
