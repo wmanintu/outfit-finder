@@ -21,6 +21,12 @@ fetch(new URL('data/items.json', import.meta.url), { cache: 'no-cache' })
   .then((r) => r.json())
   .then((data) => {
     last.textContent = fmt(new Date(data.updatedAt));
+    // Brands that could not be read this time (the main page's badge links here).
+    if (data.missing?.length) {
+      const warn = document.getElementById('sched-warn');
+      warn.textContent = warn.dataset.text.replace('{brands}', data.missing.join(', '));
+      warn.hidden = false;
+    }
   })
   .catch(() => {
     last.textContent = '–';

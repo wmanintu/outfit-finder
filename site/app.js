@@ -489,10 +489,13 @@ async function main() {
 
   // Refreshed weekly: warn once a check is clearly overdue (over 9 days old).
   const old = Date.now() - new Date(data.updatedAt) > 9 * 24 * 3600 * 1000;
+  // Kept short (the item count is above the grid); the brand names and the
+  // full warning are on the schedule page the badge links to.
+  const missing = data.missing?.length ?? 0;
+  const warn = old ? t(lang, 'stale') : missing === 1 ? t(lang, 'missingShortOne') : missing ? t(lang, 'missingShort', { n: missing }) : '';
   $('status').innerHTML =
-    esc(t(lang, 'status', { n: data.items.length, ago: ago(data.updatedAt) })) +
-    (old ? ` · <strong>${esc(t(lang, 'stale'))}</strong>` : '') +
-    (data.missing?.length ? ` · <strong>${esc(t(lang, 'missingBrands', { brands: data.missing.join(', ') }))}</strong>` : '');
+    esc(t(lang, 'status', { ago: ago(data.updatedAt) })) + (warn ? ` · <strong>${esc(warn)}</strong>` : '');
+  if (warn) $('status').title = [old && t(lang, 'stale'), missing && t(lang, 'missingBrands', { brands: data.missing.join(', ') })].filter(Boolean).join(' · ');
   update();
 }
 

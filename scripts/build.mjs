@@ -114,7 +114,7 @@ function header(lang, page, { withGender = false } = {}) {
                     aria-label="${esc(t(lang, 'themeDark'))}">${THEME_ICONS}</button>
           </div>
           ${withGender ? `<div class="seg" id="gender" role="group" aria-label="${esc(t(lang, 'shoppingFor'))}">${skButtons(SK_TEXT.seg)}</div>
-          <p class="status" id="status">${esc(t(lang, 'loading'))}</p>` : ''}
+          <a class="status" id="status" href="${root}${PAGES.schedule[lang]}">${esc(t(lang, 'loading'))}</a>` : ''}
         </div>
       </div>
     </header>`;
@@ -312,7 +312,7 @@ function sourcesPage(lang) {
         <tbody>${SOURCE_NOTES.filter((n) => n.listed === listed)
           .map((n) => `
           <tr><th scope="row">${esc(n.brand)}${n.site ? `<span class="site">${esc(n.site)}</span>` : ''}</th>
-            <td><span class="status status-${n.status}">${esc(S.sourcesStatus[n.status])}</span></td>
+            <td><span class="src-status src-status-${n.status}">${esc(S.sourcesStatus[n.status])}</span></td>
             <td>${esc(n[lang])}</td></tr>`)
           .join('')}
         </tbody>
@@ -343,7 +343,7 @@ function schedulePage(lang) {
       <h1>${esc(S.schedTitle)}</h1>
       <p class="lede">${esc(S.schedLede)}</p>
       <dl class="sched-now">
-        <div><dt>${esc(S.schedLast)}</dt><dd id="sched-last">…</dd></div>
+        <div><dt>${esc(S.schedLast)}</dt><dd id="sched-last">…</dd><dd class="note warn" id="sched-warn" data-text="${esc(S.schedMissing)}" hidden></dd></div>
         <div><dt>${esc(S.schedNext)}</dt><dd id="sched-next">…</dd><dd class="note">${esc(S.schedNextNote)}</dd></div>
       </dl>
       <h2>${esc(S.schedWeekTitle)}</h2>
